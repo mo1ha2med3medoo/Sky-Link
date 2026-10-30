@@ -1,0 +1,7 @@
+backend/build/
+backend/out/
+frontend/node_modules/
+frontend/dist/
+.env
+*.log
+.vs/

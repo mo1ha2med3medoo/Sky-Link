@@ -1,0 +1,78 @@
+﻿#include <crow.h>
+#include <crow/middlewares/cors.h>
+
+#include <cstdlib>
+#include <exception>
+#include <iostream>
+#include <string>
+
+#include "core/config.hpp"
+#include "core/errors.hpp"
+#include "core/logger.hpp"
+#include "db/database.hpp"
+
+int main(int argc, char** argv) {
+  // Print the reason instead of showing the Windows "abort() has been called" dialog.
+  std::set_terminate([] {
+    try {
+      if (auto e = std::current_exception()) std::rethrow_exception(e);
+    } catch (const std::exception& ex) {
+      logx::error(std::string("FATAL uncaught exception: ") + ex.what());
+    } catch (...) {
+      logx::error("FATAL unknown exception");
+    }
+    std::_Exit(3);
+  });
+
+  AppConfig cfg;
+  try {
+    cfg = loadConfig(envOr("CONFIG_PATH", "config/app.config.json"));
+  } catch (const std::exception& e) {
+    logx::error(e.what());
+    return 1;
+  }
+
+  // Diagnostic mode: test only the database connection, no web server.
+  if (argc > 1 && std::string(argv[1]) == "--dbtest") {
+    logx::info("DB test starting...");
+    auto r = db::checkConnection(cfg.dbConnectionString);
+    logx::info(std::string("DB test ") + (r.ok ? "OK: " : "FAILED: ") + r.message);
+    return r.ok ? 0 : 2;
+  }
+
+  crow::App<crow::CORSHandler> app;
+  auto& cors = app.get_middleware<crow::CORSHandler>();
+  cors.global()
+      .origin(cfg.corsOrigin)
+      .headers("Content-Type", "Authorization")
+      .methods("GET"_method, "POST"_method, "PUT"_method, "PATCH"_method, "DELETE"_method);
+
+  CROW_ROUTE(app, "/health")
+  ([&cfg]() {
+    try {
+      logx::info("/health: checking database...");
+      auto check = db::checkConnection(cfg.dbConnectionString);
+      nlohmann::json body = {
+          {"status", check.ok ? "ok" : "degraded"},
+          {"service", "visa-booking-api"},
+          {"database", {{"connected", check.ok}, {"message", check.message}}}};
+      return jsonResponse(check.ok ? 200 : 503, body);
+    } catch (const std::exception& e) {
+      logx::error(std::string("/health failed: ") + e.what());
+      return jsonError(500, "INTERNAL_ERROR", e.what());
+    }
+  });
+
+  // Unknown routes return the same JSON error shape.
+  CROW_CATCHALL_ROUTE(app)
+  ([](const crow::request&) { return jsonError(404, "NOT_FOUND", "Route not found"); });
+
+  logx::info("Visa Booking API starting on http://localhost:" + std::to_string(cfg.port));
+  try {
+    app.port(static_cast<uint16_t>(cfg.port)).multithreaded().run();
+  } catch (const std::exception& e) {
+    logx::error(std::string("Server stopped: ") + e.what());
+    return 1;
+  }
+  return 0;
+}

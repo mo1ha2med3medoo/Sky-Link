@@ -1,0 +1,15 @@
+{
+  "appName": "Visa Booking System",
+  "tagline": "Find the nearest available appointment and book your visa with ease",
+  "lang": { "toggle": "العربية" },
+  "theme": { "toggle": "Toggle theme" },
+  "health": {
+    "title": "System status",
+    "checking": "Checking...",
+    "ok": "Server and database are running",
+    "degraded": "Server is running but the database is not connected",
+    "unreachable": "Cannot reach the server",
+    "database": "Database",
+    "retry": "Check again"
+  }
+}
