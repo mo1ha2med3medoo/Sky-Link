@@ -2,7 +2,7 @@
   "port": 8081,
   "corsOrigin": "http://localhost:5173",
   "database": {
-    "connectionString": "Driver={ODBC Driver 18 for SQL Server};Server=localhost\\SQLEXPRESS01;Database=master;Trusted_Connection=Yes;TrustServerCertificate=Yes;"
+    "connectionString": "Driver={ODBC Driver 18 for SQL Server};Server=localhost\\SQLEXPRESS01;Database=VisaBooking;Trusted_Connection=Yes;TrustServerCertificate=Yes;"
   },
   "ai": {
     "providerOrder": ["groq", "gemini", "ollama", "faq"],
