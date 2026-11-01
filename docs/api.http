@@ -1,0 +1,106 @@
+### Visa Booking API - for the VS Code "REST Client" extension (humao.rest-client).
+### Click "Send Request" above a request. Run "login" first; the token is reused below.
+@baseUrl = http://localhost:8081
+
+### Health
+GET {{baseUrl}}/health
+
+### Login (demo user)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "user1@visa-demo.example", "password": "User@12345" }
+
+###
+@token = {{login.response.body.token}}
+
+### Who am I
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "fullName": "Mona Ali", "email": "mona.ali@example.com", "password": "Secret123", "language": "ar" }
+
+### Reference data
+GET {{baseUrl}}/countries
+###
+GET {{baseUrl}}/countries/search?q=sau
+###
+GET {{baseUrl}}/countries/search?q=%D8%A7%D9%84%D8%B3%D8%B9
+###
+GET {{baseUrl}}/visa-types
+###
+GET {{baseUrl}}/cities
+###
+GET {{baseUrl}}/centers
+
+### Visas: Tourist visas sorted by fee (merge sort), cheapest first
+GET {{baseUrl}}/visas?type=TOURIST&sortBy=fee&order=asc
+
+### Visas: same with quick sort, most expensive first
+GET {{baseUrl}}/visas?type=TOURIST&sortBy=fee&order=desc&algorithm=quick
+
+### Visas: filter
+GET {{baseUrl}}/visas?country=SA&maxFee=200&maxProcessingDays=30
+
+### One visa with required documents
+GET {{baseUrl}}/visas/1
+
+### Nearest appointment for a Cairo user (cityId 1) and Tourist visas (visaTypeId 1)
+GET {{baseUrl}}/appointments/nearest?visaTypeId=1&cityId=1&limit=3
+
+### Free slots of one center
+GET {{baseUrl}}/appointments/slots?centerId=5&visaTypeId=1&limit=10
+
+### Create a booking (replace visaId / slotId with real ids from the calls above; visa type must match the slot)
+POST {{baseUrl}}/bookings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "visaId": 1,
+  "slotId": 1,
+  "travelDate": "2027-01-15",
+  "applicant": {
+    "fullName": "Ahmed Hassan", "passportNumber": "A12345678", "nationality": "Egyptian",
+    "dateOfBirth": "1990-05-17", "gender": "M", "passportExpiry": "2032-01-01",
+    "phone": "+20 100 000 0011", "email": "ahmed@example.com"
+  }
+}
+
+### My bookings
+GET {{baseUrl}}/bookings
+Authorization: Bearer {{token}}
+
+### One booking
+GET {{baseUrl}}/bookings/1
+Authorization: Bearer {{token}}
+
+### Cancel
+POST {{baseUrl}}/bookings/1/cancel
+Authorization: Bearer {{token}}
+
+### Reschedule
+POST {{baseUrl}}/bookings/1/reschedule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "slotId": 2 }
+
+### Public tracking by reference (use a reference from your booking)
+GET {{baseUrl}}/bookings/track/VB-100000
+
+### Admin: reload the centers graph
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@visa-demo.example", "password": "Admin@12345" }
+
+###
+POST {{baseUrl}}/admin/graph/reload
+Authorization: Bearer {{adminLogin.response.body.token}}

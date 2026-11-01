@@ -1,11 +1,12 @@
-﻿#include <crow.h>
-#include <crow/middlewares/cors.h>
-
 #include <cstdlib>
 #include <exception>
 #include <iostream>
 #include <string>
 
+#include "app_context.hpp"
+#include "controllers/controllers.hpp"
+#include "controllers/http_utils.hpp"
+#include "core/app.hpp"
 #include "core/config.hpp"
 #include "core/errors.hpp"
 #include "core/logger.hpp"
@@ -40,7 +41,17 @@ int main(int argc, char** argv) {
     return r.ok ? 0 : 2;
   }
 
-  crow::App<crow::CORSHandler> app;
+  AppContext ctx(cfg);
+  try {  // warm the caches; if the database is down the first request retries
+    ctx.catalog.reload();
+    ctx.appointments.reloadGraph();
+    logx::info("Catalog and centers graph loaded");
+  } catch (const std::exception& e) {
+    logx::warn(std::string("Start-up load failed (will retry on first request): ") + e.what());
+  }
+
+  App app;
+  app.loglevel(crow::LogLevel::Warning);
   auto& cors = app.get_middleware<crow::CORSHandler>();
   cors.global()
       .origin(cfg.corsOrigin)
@@ -49,19 +60,20 @@ int main(int argc, char** argv) {
 
   CROW_ROUTE(app, "/health")
   ([&cfg]() {
-    try {
+    return guarded([&] {
       logx::info("/health: checking database...");
       auto check = db::checkConnection(cfg.dbConnectionString);
-      nlohmann::json body = {
-          {"status", check.ok ? "ok" : "degraded"},
-          {"service", "visa-booking-api"},
-          {"database", {{"connected", check.ok}, {"message", check.message}}}};
+      nlohmann::json body = {{"status", check.ok ? "ok" : "degraded"},
+                             {"service", "visa-booking-api"},
+                             {"database", {{"connected", check.ok}, {"message", check.message}}}};
       return jsonResponse(check.ok ? 200 : 503, body);
-    } catch (const std::exception& e) {
-      logx::error(std::string("/health failed: ") + e.what());
-      return jsonError(500, "INTERNAL_ERROR", e.what());
-    }
+    });
   });
+
+  registerAuthRoutes(app, ctx);
+  registerCatalogRoutes(app, ctx);
+  registerAppointmentRoutes(app, ctx);
+  registerBookingRoutes(app, ctx);
 
   // Unknown routes return the same JSON error shape.
   CROW_CATCHALL_ROUTE(app)
