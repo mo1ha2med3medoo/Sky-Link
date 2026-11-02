@@ -3,7 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Visa Booking System</title>
+    <meta name="theme-color" content="#1d4ed8" />
+    <title>Visa Booking System | نظام حجز التأشيرات</title>
+    <script>
+      // Apply the saved language direction and theme before React loads, so the page does not flash.
+      (function () {
+        try {
+          var lang = localStorage.getItem('lang') || 'ar';
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+          var theme = localStorage.getItem('vb_theme');
+          if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
