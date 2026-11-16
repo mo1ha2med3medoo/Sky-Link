@@ -7,6 +7,7 @@ import './styles/index.css';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { AuthProvider } from './store/auth.jsx';
+import { NotificationsProvider } from './store/notifications.jsx';
 import { RefDataProvider } from './store/refdata.jsx';
 import { ToastProvider } from './store/toast.jsx';
 
@@ -17,7 +18,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <ToastProvider>
           <AuthProvider>
             <RefDataProvider>
-              <App />
+              <NotificationsProvider>
+                <App />
+              </NotificationsProvider>
             </RefDataProvider>
           </AuthProvider>
         </ToastProvider>

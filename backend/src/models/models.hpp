@@ -75,10 +75,43 @@ struct ApplicantRow {
 
 struct TimelineEntry { std::string oldStatus, newStatus, note, changedAt; };
 
-struct BookingLock { int id = 0, userId = 0, slotId = 0, visaId = 0; std::string status; };
+struct BookingLock { int id = 0, userId = 0, slotId = 0, visaId = 0; std::string status, reference; };
 
 struct NewBooking {
   std::string reference, status, travelDate;
   int userId = 0, visaId = 0, slotId = 0;
   double fee = 0;
+};
+
+struct NewPayment {
+  int bookingId = 0;
+  double amount = 0;
+  std::string currency = "USD", cardLast4, status, providerRef, failureReason;
+};
+
+struct PaymentRow {
+  int id = 0, bookingId = 0;
+  double amount = 0;
+  std::string currency, method, cardLast4, status, providerRef, failureReason, createdAt;
+};
+
+// Title holds the event key (e.g. "payment.success"), Body holds its parameters as JSON.
+struct NotificationRow {
+  int id = 0, bookingId = 0;
+  bool isRead = false;
+  std::string category, event, body, createdAt;
+};
+
+struct ReminderRow {
+  int bookingId = 0, userId = 0, slotId = 0;
+  std::string reference, date, time;
+};
+
+// One row of the admin "applications" table (also used for the CSV export).
+struct AdminBookingRow {
+  int id = 0;
+  double fee = 0;
+  std::string reference, status, currency, createdAt, appointmentDate, appointmentTime;
+  std::string applicantName, passport, userName, userEmail;
+  std::string countryNameEn, countryNameAr, typeNameEn, typeNameAr, centerNameEn, centerNameAr;
 };

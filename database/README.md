@@ -46,3 +46,12 @@ Use `.\reset-demo.ps1 -SchemaOnly` for empty tables.
 After the scripts succeed, change `Database=master` to `Database=VisaBooking` in
 `backend\config\app.config.json` and in `backend\build\config\app.config.json`, then restart `visa_api.exe`.
 `GET /health` then reports `VisaBooking` in `database.message`.
+
+## Task 6 changes (payments, workflow, notifications)
+- `Payments.FailureReason` (new column): why a simulated payment was declined.
+- `Notifications.Title` now holds the **event key** (`payment.success`, `status.Paid`, `reminder.appointment`...) and `Notifications.Body` its **parameters as JSON**; the front-end turns them into text in the user's language.
+- `EmailOutbox` receives one simulated e-mail per notification (already marked `Sent`; nothing leaves the server).
+
+Apply the changes with **either**
+1. `.\reset-demo.ps1` (recreates everything with fresh demo data - simplest), **or**
+2. `migrations/002_task6.sql` in SSMS (keeps your current data).

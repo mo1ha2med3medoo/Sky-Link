@@ -74,17 +74,23 @@ int main(int argc, char** argv) {
   registerCatalogRoutes(app, ctx);
   registerAppointmentRoutes(app, ctx);
   registerBookingRoutes(app, ctx);
+  registerPaymentRoutes(app, ctx);
+  registerNotificationRoutes(app, ctx);
+  registerAdminRoutes(app, ctx);
 
   // Unknown routes return the same JSON error shape.
   CROW_CATCHALL_ROUTE(app)
   ([](const crow::request&) { return jsonError(404, "NOT_FOUND", "Route not found"); });
 
+  ctx.reminders.start(cfg.reminderIntervalSeconds, cfg.reminderWindowHours);
   logx::info("Visa Booking API starting on http://localhost:" + std::to_string(cfg.port));
   try {
     app.port(static_cast<uint16_t>(cfg.port)).multithreaded().run();
   } catch (const std::exception& e) {
     logx::error(std::string("Server stopped: ") + e.what());
+    ctx.reminders.stop();
     return 1;
   }
+  ctx.reminders.stop();
   return 0;
 }

@@ -2,10 +2,14 @@
 // Everything the controllers need, created once in main().
 #include "core/config.hpp"
 #include "db/pool.hpp"
+#include "services/admin_service.hpp"
 #include "services/appointment_service.hpp"
 #include "services/auth_service.hpp"
 #include "services/booking_service.hpp"
 #include "services/catalog_service.hpp"
+#include "services/notification_service.hpp"
+#include "services/payment_service.hpp"
+#include "services/reminder_job.hpp"
 
 struct AppContext {
   AppConfig config;
@@ -13,6 +17,10 @@ struct AppContext {
   CatalogService catalog;
   AppointmentService appointments;
   BookingService bookings;
+  AdminService admin;
+  NotificationService notifications;
+  PaymentService payments;
+  ReminderJob reminders;
   AuthService auth;
 
   explicit AppContext(AppConfig cfg)
@@ -21,5 +29,9 @@ struct AppContext {
         catalog(pool),
         appointments(pool, catalog),
         bookings(pool),
+        admin(pool, bookings, catalog, appointments),
+        notifications(pool),
+        payments(pool, bookings),
+        reminders(pool),
         auth(pool, config.jwtSecret, config.tokenTtlSeconds, config.loginMaxFailures, config.loginWindowSeconds) {}
 };

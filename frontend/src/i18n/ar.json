@@ -1,5 +1,5 @@
 {
-  "appName": "نظام حجز التأشيرات",
+  "appName": "SkyLink",
   "lang": {
     "toggle": "English"
   },
@@ -15,7 +15,8 @@
     "profile": "حسابي",
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "notifications": "الإشعارات"
   },
   "common": {
     "all": "الكل",
@@ -73,7 +74,11 @@
     "dob": "يجب أن يكون تاريخ الميلاد في الماضي",
     "gender": "اختر ذكر أو أنثى",
     "travelDate": "يجب أن يكون السفر خلال سنة من موعد الحجز",
-    "passportExpiry": "يجب أن يكون الجواز ساري المفعول 6 أشهر على الأقل بعد تاريخ السفر (أو الموعد)"
+    "passportExpiry": "يجب أن يكون الجواز ساري المفعول 6 أشهر على الأقل بعد تاريخ السفر (أو الموعد)",
+    "cardNumber": "أدخل رقم بطاقة صحيحاً (راجع البطاقات التجريبية)",
+    "cardHolder": "أدخل الاسم المكتوب على البطاقة",
+    "expiry": "أدخل تاريخ الانتهاء بصيغة MM/YY",
+    "cvc": "رمز الأمان من 3 أو 4 أرقام"
   },
   "status": {
     "Submitted": "تم الإرسال",
@@ -110,7 +115,10 @@
     "SAME_SLOT": "الحجز موجود بالفعل في هذا الموعد.",
     "RATE_LIMITED": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.",
     "INTERNAL_ERROR": "خطأ غير متوقع في الخادم. حاول لاحقاً.",
-    "NOT_FOUND": "الصفحة غير موجودة."
+    "NOT_FOUND": "الصفحة غير موجودة.",
+    "ALREADY_PAID": "تم دفع هذا الحجز بالفعل.",
+    "INVALID_TRANSITION": "تغيير الحالة هذا غير مسموح لهذا الحجز.",
+    "NOTIFICATION_NOT_FOUND": "لم يتم العثور على الإشعار."
   },
   "notFound": {
     "title": "الصفحة غير موجودة",
@@ -314,7 +322,8 @@
     "notFoundText": "تحقق من الرقم وحاول مرة أخرى.",
     "history": "سجل الحالة",
     "noHistory": "لا يوجد سجل بعد.",
-    "updated": "آخر تحديث"
+    "updated": "آخر تحديث",
+    "status": "الحالة"
   },
   "bookings": {
     "title": "حجوزاتي",
@@ -332,7 +341,9 @@
     "cancelTitle": "إلغاء هذا الحجز؟",
     "cancelText": "سيتم إلغاء الحجز {{reference}} وتحرير موعده. لا يمكن التراجع عن ذلك.",
     "cancelConfirm": "نعم، إلغاء",
-    "cancelled": "تم إلغاء الحجز"
+    "cancelled": "تم إلغاء الحجز",
+    "payNow": "ادفع الآن",
+    "viewReceipt": "عرض الإيصال"
   },
   "profile": {
     "title": "حسابي",
@@ -345,5 +356,89 @@
     "bookingsCount": "الحجوزات",
     "activeOfTotal": "{{active}} نشط من {{total}}",
     "languageHint": "تُحفظ على هذا الجهاز"
+  },
+  "payment": {
+    "title": "الدفع",
+    "subtitle": "ادفع رسوم التأشيرة ليتقدم طلبك للخطوة التالية.",
+    "summary": "ملخص الطلب",
+    "amount": "المبلغ المطلوب",
+    "cardNumber": "رقم البطاقة",
+    "cardHolder": "الاسم على البطاقة",
+    "expiry": "تاريخ الانتهاء",
+    "cvc": "رمز الأمان (CVC)",
+    "payNow": "ادفع {{amount}}",
+    "securityNote": "دفع محاكى: يتم فحص رقم البطاقة عبر بوابة تجريبية، ويُحفظ آخر 4 أرقام فقط.",
+    "paid": "تم استلام الدفع. شكراً لك!",
+    "failedTitle": "لم تتم عملية الدفع",
+    "failedText": "لم يتم خصم أي مبلغ. راجع البيانات أو جرّب بطاقة أخرى.",
+    "notPayableTitle": "هذا الحجز لا ينتظر الدفع",
+    "notPayableText": "حالته الحالية: {{status}}.",
+    "testCards": "بطاقات تجريبية للعرض",
+    "testCardsHint": "اضغط على بطاقة لملء النموذج. أي تاريخ مستقبلي وأي 3 أرقام يصلحان.",
+    "testCard": {
+      "ok": "مقبولة",
+      "declined": "بطاقة مرفوضة",
+      "funds": "رصيد غير كافٍ",
+      "expired": "بطاقة منتهية",
+      "cvc": "رمز أمان خاطئ"
+    },
+    "reasons": {
+      "CARD_DECLINED": "تم رفض البطاقة.",
+      "INSUFFICIENT_FUNDS": "الرصيد غير كافٍ.",
+      "CARD_EXPIRED": "البطاقة منتهية الصلاحية.",
+      "INCORRECT_CVC": "رمز الأمان غير صحيح."
+    }
+  },
+  "receipt": {
+    "title": "إيصال الدفع",
+    "subtitle": "SkyLink",
+    "stamp": "محاكاة",
+    "amountPaid": "المبلغ المدفوع",
+    "number": "رقم الإيصال",
+    "date": "التاريخ",
+    "method": "وسيلة الدفع",
+    "failedAttempts_zero": "لا محاولات سابقة مرفوضة.",
+    "failedAttempts_one": "محاولة سابقة واحدة تم رفضها.",
+    "failedAttempts_two": "محاولتان سابقتان تم رفضهما.",
+    "failedAttempts_few": "{{count}} محاولات سابقة تم رفضها.",
+    "failedAttempts_many": "{{count}} محاولة سابقة تم رفضها.",
+    "failedAttempts_other": "{{count}} محاولة سابقة تم رفضها.",
+    "noPaymentTitle": "لا يوجد دفع بعد",
+    "noPaymentText": "لا توجد عملية دفع ناجحة لهذا الحجز."
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "subtitle": "تحديثات حجوزاتك ومدفوعاتك.",
+    "markAll": "تعليم الكل كمقروء",
+    "unreadOnly": "غير المقروءة فقط",
+    "new": "جديد",
+    "emptyTitle": "لا توجد إشعارات",
+    "emptyText": "ستظهر هنا تحديثات حجوزاتك.",
+    "legacyTitle": "تحديث على الطلب",
+    "status": {
+      "title": "الحالة: {{status}}",
+      "body": "أصبح الحجز {{reference}}: {{status}}.",
+      "bodyNote": "أصبح الحجز {{reference}}: {{status}}. ملاحظة: {{note}}"
+    },
+    "created": {
+      "title": "تم إنشاء الحجز",
+      "body": "الحجز {{reference}} بموعد {{when}}. الخطوة التالية: الدفع."
+    },
+    "rescheduled": {
+      "title": "تم تغيير الموعد",
+      "body": "الحجز {{reference}} له موعد جديد: {{when}}."
+    },
+    "paymentSuccess": {
+      "title": "تم استلام الدفع",
+      "body": "تم دفع {{amount}} للحجز {{reference}} بالبطاقة المنتهية بـ {{last4}}."
+    },
+    "paymentFailed": {
+      "title": "فشل الدفع",
+      "body": "لم تنجح عملية الدفع للحجز {{reference}}: {{reason}}"
+    },
+    "reminder": {
+      "title": "تذكير بالموعد",
+      "body": "اقترب موعد الحجز {{reference}}: {{when}}."
+    }
   }
 }

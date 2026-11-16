@@ -89,4 +89,47 @@ inline json timelineJson(const std::vector<TimelineEntry>& t) {
   return arr;
 }
 
+inline json paymentJson(const PaymentRow& p) {
+  json j = {{"id", p.id}, {"bookingId", p.bookingId}, {"amount", p.amount}, {"currency", p.currency}, {"method", p.method},
+            {"cardLast4", p.cardLast4}, {"status", p.status}, {"providerRef", p.providerRef}, {"createdAt", p.createdAt + "Z"}};
+  j["failureReason"] = p.failureReason.empty() ? json(nullptr) : json(p.failureReason);
+  return j;
+}
+
+// The front-end builds the visible text from "event" + "params" in the user's language.
+// Old rows (before this format) have plain text in the body; they are returned as "legacyText".
+inline json notificationJson(const NotificationRow& n) {
+  json j;
+  j["id"] = n.id;
+  j["category"] = n.category;
+  j["event"] = n.event;
+  j["isRead"] = n.isRead;
+  j["bookingId"] = n.bookingId == 0 ? json(nullptr) : json(n.bookingId);
+  j["createdAt"] = n.createdAt + "Z";
+  json params = json::parse(n.body, nullptr, false);
+  if (params.is_discarded() || !params.is_object()) {
+    j["params"] = json::object();
+    j["legacyText"] = n.body;
+  } else {
+    j["params"] = params;
+    j["legacyText"] = nullptr;
+  }
+  return j;
+}
+
+inline json adminBookingJson(const AdminBookingRow& b) {
+  return {{"id", b.id},
+          {"reference", b.reference},
+          {"status", b.status},
+          {"fee", b.fee},
+          {"currency", b.currency},
+          {"createdAt", b.createdAt + "Z"},
+          {"appointment", {{"date", b.appointmentDate}, {"time", b.appointmentTime.substr(0, 5)},
+                           {"center", {{"nameEn", b.centerNameEn}, {"nameAr", b.centerNameAr}}}}},
+          {"applicant", {{"name", b.applicantName}, {"passport", b.passport}}},
+          {"user", {{"name", b.userName}, {"email", b.userEmail}}},
+          {"visa", {{"country", {{"nameEn", b.countryNameEn}, {"nameAr", b.countryNameAr}}},
+                    {"visaType", {{"nameEn", b.typeNameEn}, {"nameAr", b.typeNameAr}}}}}};
+}
+
 }  // namespace jsonio

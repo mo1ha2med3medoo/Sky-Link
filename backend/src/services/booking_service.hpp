@@ -26,6 +26,8 @@ class BookingService {
   nlohmann::json cancel(int bookingId, int requesterId, const std::string& role);
   nlohmann::json reschedule(int bookingId, int requesterId, const std::string& role, int newSlotId);
   nlohmann::json track(const std::string& reference);  // public: no personal data
+  // Admin: moves the booking to another status if the workflow allows it, with a note for the applicant.
+  nlohmann::json changeStatus(int bookingId, const std::string& to, const std::string& note, int adminId);
 
  private:
   nlohmann::json detail(nanodbc::connection& conn, const BookingRow& row, bool includeApplicant);

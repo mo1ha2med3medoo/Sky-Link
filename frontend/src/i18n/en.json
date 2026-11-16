@@ -1,5 +1,5 @@
 {
-  "appName": "Visa Booking System",
+  "appName": "SkyLink",
   "lang": {
     "toggle": "العربية"
   },
@@ -15,7 +15,8 @@
     "profile": "Profile",
     "login": "Sign in",
     "register": "Create account",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "notifications": "Notifications"
   },
   "common": {
     "all": "All",
@@ -69,7 +70,11 @@
     "dob": "Date of birth must be in the past",
     "gender": "Choose male or female",
     "travelDate": "Travel date must be within one year after the appointment",
-    "passportExpiry": "The passport must be valid for at least 6 months after the travel (or appointment) date"
+    "passportExpiry": "The passport must be valid for at least 6 months after the travel (or appointment) date",
+    "cardNumber": "Enter a valid card number (see the test cards)",
+    "cardHolder": "Enter the name on the card",
+    "expiry": "Enter the expiry as MM/YY",
+    "cvc": "The security code has 3 or 4 digits"
   },
   "status": {
     "Submitted": "Submitted",
@@ -106,7 +111,10 @@
     "SAME_SLOT": "The booking is already on this appointment.",
     "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
     "INTERNAL_ERROR": "Unexpected server error. Please try again later.",
-    "NOT_FOUND": "Page not found."
+    "NOT_FOUND": "Page not found.",
+    "ALREADY_PAID": "This booking is already paid.",
+    "INVALID_TRANSITION": "That status change is not allowed for this booking.",
+    "NOTIFICATION_NOT_FOUND": "Notification not found."
   },
   "notFound": {
     "title": "Page not found",
@@ -302,7 +310,8 @@
     "notFoundText": "Check the reference and try again.",
     "history": "Status history",
     "noHistory": "No history yet.",
-    "updated": "Last update"
+    "updated": "Last update",
+    "status": "Status"
   },
   "bookings": {
     "title": "My bookings",
@@ -320,7 +329,9 @@
     "cancelTitle": "Cancel this booking?",
     "cancelText": "Booking {{reference}} will be cancelled and its appointment released. This cannot be undone.",
     "cancelConfirm": "Yes, cancel",
-    "cancelled": "Booking cancelled"
+    "cancelled": "Booking cancelled",
+    "payNow": "Pay now",
+    "viewReceipt": "View receipt"
   },
   "profile": {
     "title": "Profile",
@@ -333,5 +344,85 @@
     "bookingsCount": "Bookings",
     "activeOfTotal": "{{active}} active of {{total}}",
     "languageHint": "Saved on this device"
+  },
+  "payment": {
+    "title": "Payment",
+    "subtitle": "Pay the visa fee to move your application forward.",
+    "summary": "Order summary",
+    "amount": "Total to pay",
+    "cardNumber": "Card number",
+    "cardHolder": "Name on card",
+    "expiry": "Expiry date",
+    "cvc": "Security code (CVC)",
+    "payNow": "Pay {{amount}}",
+    "securityNote": "Simulated payment: the card number is checked by a pretend gateway and only the last 4 digits are kept.",
+    "paid": "Payment received. Thank you!",
+    "failedTitle": "The payment did not go through",
+    "failedText": "Nothing was charged. Check the details or try another card.",
+    "notPayableTitle": "This booking is not waiting for payment",
+    "notPayableText": "Its current status is: {{status}}.",
+    "testCards": "Test cards for the demo",
+    "testCardsHint": "Click a card to fill the form. Any date in the future and any 3 digits work.",
+    "testCard": {
+      "ok": "Approved",
+      "declined": "Card declined",
+      "funds": "Insufficient funds",
+      "expired": "Card expired",
+      "cvc": "Wrong security code"
+    },
+    "reasons": {
+      "CARD_DECLINED": "The card was declined.",
+      "INSUFFICIENT_FUNDS": "Insufficient funds.",
+      "CARD_EXPIRED": "The card has expired.",
+      "INCORRECT_CVC": "The security code is incorrect."
+    }
+  },
+  "receipt": {
+    "title": "Payment receipt",
+    "subtitle": "SkyLink",
+    "stamp": "SIMULATED",
+    "amountPaid": "Amount paid",
+    "number": "Receipt number",
+    "date": "Date",
+    "method": "Paid with",
+    "failedAttempts_one": "{{count}} earlier attempt was declined.",
+    "failedAttempts_other": "{{count}} earlier attempts were declined.",
+    "noPaymentTitle": "No payment yet",
+    "noPaymentText": "There is no successful payment for this booking."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Updates about your bookings and payments.",
+    "markAll": "Mark all as read",
+    "unreadOnly": "Unread only",
+    "new": "New",
+    "emptyTitle": "No notifications",
+    "emptyText": "Updates about your bookings will appear here.",
+    "legacyTitle": "Application update",
+    "status": {
+      "title": "Status: {{status}}",
+      "body": "Booking {{reference}} is now: {{status}}.",
+      "bodyNote": "Booking {{reference}} is now: {{status}}. Note: {{note}}"
+    },
+    "created": {
+      "title": "Booking created",
+      "body": "Booking {{reference}} is set for {{when}}. Next step: payment."
+    },
+    "rescheduled": {
+      "title": "Appointment changed",
+      "body": "Booking {{reference}} has a new appointment: {{when}}."
+    },
+    "paymentSuccess": {
+      "title": "Payment received",
+      "body": "{{amount}} was paid for booking {{reference}} with the card ending {{last4}}."
+    },
+    "paymentFailed": {
+      "title": "Payment failed",
+      "body": "The payment for booking {{reference}} did not go through: {{reason}}"
+    },
+    "reminder": {
+      "title": "Appointment reminder",
+      "body": "Your appointment for booking {{reference}} is coming up: {{when}}."
+    }
   }
 }

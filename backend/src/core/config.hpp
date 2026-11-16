@@ -19,6 +19,8 @@ struct AppConfig {
   int tokenTtlSeconds = 3600;  // "jwt": { "accessTokenMinutes": 60 }
   int loginMaxFailures = 5;    // "auth": { "loginMaxFailures": 5, "loginWindowMinutes": 15 }
   int loginWindowSeconds = 900;
+  int reminderIntervalSeconds = 900;  // "reminders": { "intervalMinutes": 15, "windowHours": 24 }
+  int reminderWindowHours = 24;
   std::string jwtSecret;       // env JWT_SECRET (a random one is generated if missing)
   nlohmann::json raw;          // full config, for modules added later (ai, etc.)
 };
@@ -44,6 +46,11 @@ inline AppConfig loadConfig(const std::string& path) {
   if (cfg.raw.contains("auth") && cfg.raw["auth"].is_object()) {
     cfg.loginMaxFailures = cfg.raw["auth"].value("loginMaxFailures", cfg.loginMaxFailures);
     cfg.loginWindowSeconds = cfg.raw["auth"].value("loginWindowMinutes", 15) * 60;
+  }
+
+  if (cfg.raw.contains("reminders") && cfg.raw["reminders"].is_object()) {
+    cfg.reminderIntervalSeconds = cfg.raw["reminders"].value("intervalMinutes", 15) * 60;
+    cfg.reminderWindowHours = cfg.raw["reminders"].value("windowHours", cfg.reminderWindowHours);
   }
 
   // Environment overrides

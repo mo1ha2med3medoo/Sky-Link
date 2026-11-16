@@ -332,11 +332,12 @@ SELECT b.BookingId, u.FullName,
        DATEADD(YEAR, 2 + b.BookingId % 6, @today), u.Phone, u.Email
 FROM dbo.Bookings b JOIN dbo.Users u ON u.UserId = b.UserId;
 
-INSERT dbo.Payments (BookingId, Amount, Currency, Method, CardLast4, Status, ProviderRef, CreatedAt)
+INSERT dbo.Payments (BookingId, Amount, Currency, Method, CardLast4, Status, ProviderRef, FailureReason, CreatedAt)
 SELECT b.BookingId, b.FeeAmount, 'USD', 'SimulatedCard',
        RIGHT('0000' + CAST((b.BookingId * 37) % 10000 AS VARCHAR(4)), 4),
        CASE WHEN b.Status = 'PaymentPending' THEN 'Failed' ELSE 'Success' END,
        'SIM-' + RIGHT('000000' + CAST(b.BookingId AS VARCHAR(10)), 6),
+       CASE WHEN b.Status = 'PaymentPending' THEN 'CARD_DECLINED' ELSE NULL END,
        DATEADD(HOUR, 2, b.CreatedAt)
 FROM dbo.Bookings b
 WHERE b.Status IN ('Paid','DocumentsUnderReview','AdditionalDocumentsRequired','AppointmentConfirmed','Approved','Rejected')
@@ -372,8 +373,8 @@ FROM dbo.Bookings b
 JOIN (SELECT BookingId, MAX(ChangedAt) AS LastChange FROM dbo.StatusHistory GROUP BY BookingId) h ON h.BookingId = b.BookingId;
 
 INSERT dbo.Notifications (UserId, NotificationType, Title, Body, IsRead, BookingId, CreatedAt)
-SELECT b.UserId, 'StatusChange', N'Application update',
-       N'Your booking ' + b.ReferenceCode + N' is now: ' + b.Status,
+SELECT b.UserId, 'Status', N'status.' + b.Status,
+       N'{"reference":"' + b.ReferenceCode + N'","status":"' + b.Status + N'"}',
        CASE WHEN b.BookingId % 2 = 0 THEN 1 ELSE 0 END, b.BookingId, b.UpdatedAt
 FROM dbo.Bookings b;
 

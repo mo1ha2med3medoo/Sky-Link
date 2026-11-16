@@ -76,6 +76,8 @@ export default function BookingDetails() {
               {b.travelDate && <Item label={t('wizard.travelDate')}>{formatDate(b.travelDate, i18n.language)}</Item>}
             </dl>
             <div className="mt-6 flex flex-wrap gap-2 print:hidden">
+              {b.status === 'PaymentPending' && <Link to={`/pay/${b.id}`} className="btn-primary">{t('bookings.payNow')}</Link>}
+              {!['Submitted', 'PaymentPending'].includes(b.status) && <Link to={`/receipt/${b.id}`} className="btn-secondary">{t('bookings.viewReceipt')}</Link>}
               {canReschedule(b.status) && <button type="button" className="btn-secondary" onClick={() => setMoving(true)}>{t('bookings.reschedule')}</button>}
               {canCancel(b.status) && <button type="button" className="btn-secondary text-red-600" onClick={() => setConfirmCancel(true)}>{t('bookings.cancel')}</button>}
               <button type="button" className="btn-ghost" onClick={() => window.print()}><IconPrinter size={16} /> {t('wizard.print')}</button>

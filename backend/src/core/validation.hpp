@@ -40,7 +40,8 @@ bool isValidEmail(const std::string& email);
 bool isValidPassword(const std::string& password);      // 8-128 chars, at least one letter and one digit
 bool isValidPersonName(const std::string& utf8);        // 2-120 characters, no control characters
 bool isValidPassport(const std::string& passport);      // 6-12 characters A-Z / 0-9 (upper case)
-bool isValidPhone(const std::string& phone);            // 6-20 characters: digits, + - ( ) and spaces
+bool isValidPhone(const std::string& phone);
+bool isValidLabel(const std::string& utf8, std::size_t minChars, std::size_t maxChars);  // names of countries, centers...            // 6-20 characters: digits, + - ( ) and spaces
 std::string toLowerAscii(std::string s);
 std::string toUpperAscii(std::string s);
 std::string trim(const std::string& s);

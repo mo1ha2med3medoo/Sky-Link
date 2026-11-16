@@ -9,7 +9,10 @@ import Login from './pages/Login.jsx';
 import MyBookings from './pages/MyBookings.jsx';
 import NearestAppointment from './pages/NearestAppointment.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Notifications from './pages/Notifications.jsx';
+import Payment from './pages/Payment.jsx';
 import Profile from './pages/Profile.jsx';
+import Receipt from './pages/Receipt.jsx';
 import Register from './pages/Register.jsx';
 import Tracking from './pages/Tracking.jsx';
 import VisaDetails from './pages/VisaDetails.jsx';
@@ -31,6 +34,9 @@ export default function App() {
           <Route path="book/:visaId" element={<BookingWizard />} />
           <Route path="bookings" element={<MyBookings />} />
           <Route path="bookings/:id" element={<BookingDetails />} />
+          <Route path="pay/:bookingId" element={<Payment />} />
+          <Route path="receipt/:bookingId" element={<Receipt />} />
+          <Route path="notifications" element={<Notifications />} />
           <Route path="profile" element={<Profile />} />
         </Route>
         <Route path="*" element={<NotFound />} />

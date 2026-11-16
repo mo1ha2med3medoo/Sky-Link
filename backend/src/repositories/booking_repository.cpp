@@ -169,7 +169,7 @@ void insertHistory(nanodbc::connection& conn, int bookingId, const std::string& 
 }
 
 std::optional<BookingLock> lockBooking(nanodbc::connection& conn, int bookingId) {
-  Query q(conn, "SELECT BookingId, UserId, SlotId, VisaId, Status FROM dbo.Bookings WITH (UPDLOCK, ROWLOCK) "
+  Query q(conn, "SELECT BookingId, UserId, SlotId, VisaId, Status, ReferenceCode FROM dbo.Bookings WITH (UPDLOCK, ROWLOCK) "
                 "WHERE BookingId = ?");
   q.i(bookingId);
   auto r = q.run();
@@ -180,6 +180,7 @@ std::optional<BookingLock> lockBooking(nanodbc::connection& conn, int bookingId)
   b.slotId = db::num(r, 2);
   b.visaId = db::num(r, 3);
   b.status = db::str(r, 4);
+  b.reference = db::str(r, 5);
   return b;
 }
 

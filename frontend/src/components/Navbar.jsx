@@ -4,7 +4,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
 import { useTheme } from '../lib/useTheme.js';
 import { useAuth } from '../store/auth.jsx';
-import { IconGlobe, IconLogout, IconMenu, IconMoon, IconSun, IconUser, IconX } from './icons.jsx';
+import { useNotifications } from '../store/notifications.jsx';
+import { IconBell, IconGlobe, IconLogout, IconMenu, IconMoon, IconSun, IconUser, IconX } from './icons.jsx';
 
 const linkClass = ({ isActive }) =>
   `rounded-lg px-3 py-2 text-sm font-medium transition ${
@@ -15,6 +16,7 @@ export default function Navbar() {
   const { t, i18n } = useTranslation();
   const { dark, toggle } = useTheme();
   const { user, logout } = useAuth();
+  const { unread } = useNotifications();
   const [open, setOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -64,6 +66,16 @@ export default function Navbar() {
             <IconGlobe size={16} />
             {t('lang.toggle')}
           </button>
+          {user && (
+            <Link to="/notifications" className="btn-ghost btn-sm relative" aria-label={t('nav.notifications')} title={t('nav.notifications')}>
+              <IconBell size={18} />
+              {unread > 0 && (
+                <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+            </Link>
+          )}
           <button type="button" onClick={toggle} className="btn-ghost btn-sm" aria-label={t('theme.toggle')} title={t('theme.toggle')}>
             {dark ? <IconSun size={16} /> : <IconMoon size={16} />}
           </button>
@@ -102,6 +114,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <NavLink to="/bookings" className={linkClass}>{t('nav.bookings')}</NavLink>
+                <NavLink to="/notifications" className={linkClass}>{t('nav.notifications')}{unread > 0 ? ` (${unread})` : ''}</NavLink>
                 <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
                 <button type="button" onClick={onLogout} className="btn-ghost justify-start">
                   <IconLogout size={16} /> {t('nav.logout')}

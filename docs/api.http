@@ -104,3 +104,107 @@ Content-Type: application/json
 ###
 POST {{baseUrl}}/admin/graph/reload
 Authorization: Bearer {{adminLogin.response.body.token}}
+
+
+### ------------------------------------------------------------------ Task 6: payments, workflow, notifications
+### Pay a booking that is in PaymentPending (replace bookingId). The card below always works.
+POST {{baseUrl}}/payments/simulate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "bookingId": 1, "cardNumber": "4242 4242 4242 4242", "cardHolder": "Ahmed Hassan", "expiry": "12/35", "cvc": "123" }
+
+### A declined card (booking stays PaymentPending)
+POST {{baseUrl}}/payments/simulate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "bookingId": 1, "cardNumber": "4000 0000 0000 0002", "cardHolder": "Ahmed Hassan", "expiry": "12/35", "cvc": "123" }
+
+### The booking and its payment attempts (receipt)
+GET {{baseUrl}}/payments/1
+Authorization: Bearer {{token}}
+
+### Notifications
+GET {{baseUrl}}/notifications?limit=20
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/notifications/unread-count
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{token}}
+
+### Admin: move a paid booking forward (see the workflow table in API.md); the applicant gets a notification
+# @name adminLogin2
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@visa-demo.example", "password": "Admin@12345" }
+
+###
+POST {{baseUrl}}/admin/bookings/1/status
+Authorization: Bearer {{adminLogin2.response.body.token}}
+Content-Type: application/json
+
+{ "status": "DocumentsUnderReview", "note": "Documents received, review started" }
+
+### Admin: run the reminder job now with a wide window
+POST {{baseUrl}}/admin/reminders/run?hours=72
+Authorization: Bearer {{adminLogin2.response.body.token}}
+
+
+### ------------------------------------------------------------------ Task 7: admin panel (admin token)
+### Dashboard numbers
+GET {{baseUrl}}/admin/stats
+Authorization: Bearer {{adminLogin2.response.body.token}}
+
+### Applications: search "ahmed", only Paid, cheapest first, sorted with our quick sort
+GET {{baseUrl}}/admin/bookings?q=ahmed&status=Paid&sortBy=fee&order=asc&algorithm=quick
+Authorization: Bearer {{adminLogin2.response.body.token}}
+
+### One application with its documents, payments and the statuses it may move to
+GET {{baseUrl}}/admin/bookings/1
+Authorization: Bearer {{adminLogin2.response.body.token}}
+
+### Change a visa fee (partial update) - then check GET /visas/{id}: the new fee is live
+PUT {{baseUrl}}/admin/visas/1
+Authorization: Bearer {{adminLogin2.response.body.token}}
+Content-Type: application/json
+
+{ "fee": 75.5 }
+
+### Add a road between two centers (ids from GET /admin/centers)
+POST {{baseUrl}}/admin/connections
+Authorization: Bearer {{adminLogin2.response.body.token}}
+Content-Type: application/json
+
+{ "fromCenterId": 1, "toCenterId": 14, "minutes": 240 }
+
+### Create a week of slots (Friday and Saturday skipped by default)
+POST {{baseUrl}}/admin/slots/bulk
+Authorization: Bearer {{adminLogin2.response.body.token}}
+Content-Type: application/json
+
+{ "centerId": 1, "visaTypeId": 1, "from": "2027-03-01", "to": "2027-03-07", "times": ["09:00", "11:30"], "capacity": 4 }
+
+### Create a support agent
+POST {{baseUrl}}/admin/users
+Authorization: Bearer {{adminLogin2.response.body.token}}
+Content-Type: application/json
+
+{ "fullName": "Mona Support", "email": "mona.agent@visa-demo.example", "password": "Agent@12345" }
+
+### Audit log
+GET {{baseUrl}}/admin/audit?limit=20
+Authorization: Bearer {{adminLogin2.response.body.token}}
+
+### Benchmarks of our algorithms (quick sizes)
+GET {{baseUrl}}/admin/benchmarks?quick=true
+Authorization: Bearer {{adminLogin2.response.body.token}}
+
+### CSV exports
+GET {{baseUrl}}/admin/export/bookings.csv?status=Paid
+Authorization: Bearer {{adminLogin2.response.body.token}}

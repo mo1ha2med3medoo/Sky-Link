@@ -10,22 +10,13 @@
 #include "core/validation_error.hpp"
 #include "models/json_io.hpp"
 #include "repositories/repositories.hpp"
+#include "services/notification_service.hpp"
+#include "services/status_rules.hpp"
+#include "services/status_service.hpp"
 
 namespace {
 
 using validation::Date;
-
-const char* kCancellable[] = {"Submitted", "PaymentPending", "Paid", "DocumentsUnderReview",
-                              "AdditionalDocumentsRequired", "AppointmentConfirmed"};
-const char* kReschedulable[] = {"PaymentPending", "Paid", "DocumentsUnderReview", "AdditionalDocumentsRequired",
-                                "AppointmentConfirmed"};
-
-template <std::size_t N>
-bool oneOf(const std::string& s, const char* const (&list)[N]) {
-  for (const char* x : list)
-    if (s == x) return true;
-  return false;
-}
 
 std::string newReference() {  // VB-XXXXXXXX, 32-letter alphabet without look-alikes (O/0, I/1)
   static const char* alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -149,6 +140,8 @@ nlohmann::json BookingService::create(int userId, const CreateBookingInput& in) 
     repo::insertApplicant(conn, bookingId, in.applicant);
     repo::insertHistory(conn, bookingId, "", "Submitted", "Booking created", userId);
     repo::insertHistory(conn, bookingId, "Submitted", "PaymentPending", "Waiting for payment", 0);
+    NotificationService::emit(conn, userId, bookingId, "Booking", "booking.created",
+                              {{"reference", nb.reference}, {"date", slot->date}, {"time", slot->time.substr(0, 5)}});
     txn.commit();
   }
   const auto row = repo::bookingById(conn, bookingId);
@@ -187,11 +180,12 @@ nlohmann::json BookingService::cancel(int bookingId, int requesterId, const std:
     nanodbc::transaction txn(conn);
     const auto b = repo::lockBooking(conn, bookingId);
     if (!b || (b->userId != requesterId && role != "Admin")) throw ApiError(404, "BOOKING_NOT_FOUND", "Booking not found");
-    if (!oneOf(b->status, kCancellable))
+    if (!status::isCancellable(b->status))
       throw ApiError(409, "INVALID_STATUS", "A booking with status " + b->status + " cannot be cancelled");
-    repo::updateBookingStatus(conn, bookingId, "Cancelled");
+    StatusService::transition(conn, *b, "Cancelled",
+                              std::string("Cancelled by ") + (b->userId == requesterId ? "the applicant" : "an administrator"),
+                              requesterId, /*notifyUser=*/true);
     repo::releaseSlot(conn, b->slotId);
-    repo::insertHistory(conn, bookingId, b->status, "Cancelled", "Cancelled by " + std::string(b->userId == requesterId ? "the applicant" : "an administrator"), requesterId);
     txn.commit();
   }
   const auto row = repo::bookingById(conn, bookingId);
@@ -207,7 +201,7 @@ nlohmann::json BookingService::reschedule(int bookingId, int requesterId, const 
     nanodbc::transaction txn(conn);
     const auto b = repo::lockBooking(conn, bookingId);
     if (!b || (b->userId != requesterId && role != "Admin")) throw ApiError(404, "BOOKING_NOT_FOUND", "Booking not found");
-    if (!oneOf(b->status, kReschedulable))
+    if (!status::isReschedulable(b->status))
       throw ApiError(409, "INVALID_STATUS", "A booking with status " + b->status + " cannot be rescheduled");
     if (newSlotId == b->slotId) throw ApiError(400, "SAME_SLOT", "The booking is already on this slot");
 
@@ -227,6 +221,24 @@ nlohmann::json BookingService::reschedule(int bookingId, int requesterId, const 
     repo::releaseSlot(conn, b->slotId);
     repo::updateBookingSlot(conn, bookingId, newSlotId);
     repo::insertHistory(conn, bookingId, b->status, b->status, "Appointment rescheduled", requesterId);
+    NotificationService::emit(conn, b->userId, bookingId, "Booking", "booking.rescheduled",
+                              {{"reference", b->reference}, {"date", target->date}, {"time", target->time.substr(0, 5)}});
+    txn.commit();
+  }
+  const auto row = repo::bookingById(conn, bookingId);
+  if (!row) throw std::runtime_error("booking disappeared");
+  return detail(conn, *row, true);
+}
+
+nlohmann::json BookingService::changeStatus(int bookingId, const std::string& to, const std::string& note, int adminId) {
+  auto lease = pool_.acquire();
+  nanodbc::connection& conn = lease.conn();
+  {
+    nanodbc::transaction txn(conn);
+    const auto b = repo::lockBooking(conn, bookingId);
+    if (!b) throw ApiError(404, "BOOKING_NOT_FOUND", "Booking not found");
+    StatusService::transition(conn, *b, to, note, adminId, /*notifyUser=*/true);  // checks the workflow rules
+    if (to == "Cancelled") repo::releaseSlot(conn, b->slotId);                    // a cancelled booking frees its slot
     txn.commit();
   }
   const auto row = repo::bookingById(conn, bookingId);

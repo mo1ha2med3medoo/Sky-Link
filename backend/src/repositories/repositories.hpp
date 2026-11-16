@@ -60,4 +60,20 @@ std::optional<BookingLock> lockBooking(nanodbc::connection& conn, int bookingId)
 void updateBookingStatus(nanodbc::connection& conn, int bookingId, const std::string& status);
 void updateBookingSlot(nanodbc::connection& conn, int bookingId, int slotId);
 
+// payments (card numbers are never stored - only the last four digits)
+int insertPayment(nanodbc::connection& conn, const NewPayment& p);
+std::vector<PaymentRow> paymentsForBooking(nanodbc::connection& conn, int bookingId);  // newest first
+
+// notifications and the simulated e-mail outbox
+void insertNotification(nanodbc::connection& conn, int userId, const std::string& category, const std::string& event,
+                        const std::string& paramsJson, int bookingId);
+std::vector<NotificationRow> notificationsFor(nanodbc::connection& conn, int userId, int limit, bool unreadOnly);
+int unreadCount(nanodbc::connection& conn, int userId);
+bool markNotificationRead(nanodbc::connection& conn, int notificationId, int userId);
+int markAllNotificationsRead(nanodbc::connection& conn, int userId);
+void insertEmail(nanodbc::connection& conn, const std::string& to, const std::string& subject, const std::string& body);
+
+// bookings whose appointment starts within the next `hours` and that have no reminder for that slot yet
+std::vector<ReminderRow> dueReminders(nanodbc::connection& conn, int hours);
+
 }  // namespace repo

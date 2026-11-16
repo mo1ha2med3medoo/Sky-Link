@@ -1,7 +1,8 @@
 # Unit tests (GoogleTest) and the benchmark executable. Included from backend/CMakeLists.txt.
 add_executable(visa_tests
   test_sorting.cpp test_searching.cpp test_text.cpp test_graph.cpp
-  test_security.cpp test_booking_concurrency.cpp)
+  test_security.cpp test_workflow.cpp test_admin.cpp test_booking_concurrency.cpp test_payment_flow.cpp
+  test_admin_flow.cpp)
 target_include_directories(visa_tests PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(visa_tests PRIVATE visa_core GTest::gtest GTest::gtest_main)
 add_test(NAME all COMMAND visa_tests)

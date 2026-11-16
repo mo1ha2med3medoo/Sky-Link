@@ -136,6 +136,14 @@ bool isValidPersonName(const std::string& utf8) {
   return true;
 }
 
+bool isValidLabel(const std::string& utf8, std::size_t minChars, std::size_t maxChars) {
+  const auto cps = algo::text::decodeUtf8(trim(utf8));
+  if (cps.size() < minChars || cps.size() > maxChars) return false;
+  for (char32_t cp : cps)
+    if (cp < 0x20 || cp == 0x7F || cp == 0xFFFD) return false;
+  return true;
+}
+
 bool isValidPassport(const std::string& p) {
   if (p.size() < 6 || p.size() > 12) return false;
   for (char c : p)

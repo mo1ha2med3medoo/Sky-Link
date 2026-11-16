@@ -42,3 +42,11 @@ export async function getHealth() {
     return { reachable: false };
   }
 }
+
+// ---- payments (simulated) and notifications ----
+export const payBooking = (body) => post('/payments/simulate', body);
+export const getPayments = (bookingId) => get(`/payments/${bookingId}`);
+export const getNotifications = ({ limit = 50, unread = false } = {}) => get('/notifications', { limit, unread: unread ? 'true' : undefined });
+export const getUnreadCount = () => get('/notifications/unread-count');
+export const markNotificationRead = (id) => post(`/notifications/${id}/read`);
+export const markAllNotificationsRead = () => post('/notifications/read-all');

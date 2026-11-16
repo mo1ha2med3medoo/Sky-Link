@@ -272,7 +272,8 @@ function Confirmation({ booking }) {
         <div className="space-y-4 border-t border-slate-200 p-6 dark:border-slate-800 print:hidden">
           <SimulatedNotice />
           <div className="flex flex-wrap gap-3">
-            <Link to={`/bookings/${booking.id}`} className="btn-primary">{t('wizard.viewBooking')} <IconArrow size={16} className="rtl:rotate-180" /></Link>
+            <Link to={`/pay/${booking.id}`} className="btn-primary">{t('bookings.payNow')} <IconArrow size={16} className="rtl:rotate-180" /></Link>
+            <Link to={`/bookings/${booking.id}`} className="btn-secondary">{t('wizard.viewBooking')}</Link>
             <Link to={`/track/${booking.reference}`} className="btn-secondary">{t('nav.track')}</Link>
             <button type="button" className="btn-secondary" onClick={() => window.print()}><IconPrinter size={16} /> {t('wizard.print')}</button>
           </div>

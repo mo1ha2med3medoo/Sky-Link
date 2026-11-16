@@ -28,6 +28,7 @@ export default function BookingCard({ booking, onCancel, onReschedule }) {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <span className="font-bold">{formatMoney(booking.fee, booking.currency, i18n.language)}</span>
         <div className="flex flex-wrap gap-2">
+          {booking.status === 'PaymentPending' && <Link to={`/pay/${booking.id}`} className="btn-primary btn-sm">{t('bookings.payNow')}</Link>}
           <Link to={`/bookings/${booking.id}`} className="btn-secondary btn-sm">{t('bookings.view')}</Link>
           {canReschedule(booking.status) && <button type="button" className="btn-secondary btn-sm" onClick={() => onReschedule(booking)}>{t('bookings.reschedule')}</button>}
           {canCancel(booking.status) && <button type="button" className="btn-ghost btn-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950" onClick={() => onCancel(booking)}>{t('bookings.cancel')}</button>}

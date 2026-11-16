@@ -23,6 +23,9 @@ Demo accounts are listed in `database/README.md` (the login page also has a "Fil
 | `/book/:visaId` | Booking wizard: appointment, applicant, documents, review, then confirmation with reference + QR + print | yes |
 | `/bookings`, `/bookings/:id` | My bookings, details, cancel, reschedule | yes |
 | `/track`, `/track/:reference` | Public tracking with a status timeline (the QR code opens this) | no |
+| `/pay/:bookingId` | Simulated card payment (test cards listed on the page) | yes |
+| `/receipt/:bookingId` | Printable payment receipt | yes |
+| `/notifications` | Notification list (the bell in the navbar shows the unread count) | yes |
 | `/profile` | Account details, language, sign out | yes |
 | `/login`, `/register` | Authentication | no |
 
@@ -35,6 +38,6 @@ Demo accounts are listed in `database/README.md` (the login page also has a "Fil
 - `i18n/` - `ar.json`, `en.json` (the same keys in both; plural forms for Arabic included)
 
 ## Notes and limits
-- Payments and embassy integrations are simulated; every booking page says so. The payment page arrives in Task 6.
+- Payments and embassy integrations are simulated; every booking and payment page says so.
 - The documents step is a checklist (documents are checked at the center). Online upload is not part of this prototype.
 - Server error codes (`SLOT_FULL`, `INVALID_CREDENTIALS`, ...) are translated under `errors.*` in both languages.

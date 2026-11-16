@@ -224,6 +224,7 @@ CREATE TABLE dbo.Payments (
   CardLast4   CHAR(4) NULL,            -- masked reference only; never store card numbers
   Status      VARCHAR(20) NOT NULL,
   ProviderRef VARCHAR(50) NULL,
+  FailureReason VARCHAR(40) NULL,      -- CARD_DECLINED, INSUFFICIENT_FUNDS, CARD_EXPIRED, INCORRECT_CVC
   CreatedAt   DATETIME2 NOT NULL CONSTRAINT DF_Payments_Created DEFAULT SYSUTCDATETIME(),
   CONSTRAINT CK_Payments_Status CHECK (Status IN ('Success','Failed','Refunded')),
   CONSTRAINT CK_Payments_Amount CHECK (Amount >= 0),
@@ -246,8 +247,8 @@ CREATE TABLE dbo.Notifications (
   NotificationId   INT IDENTITY(1,1) CONSTRAINT PK_Notifications PRIMARY KEY,
   UserId           INT NOT NULL,
   NotificationType VARCHAR(30) NOT NULL,
-  Title            NVARCHAR(150) NOT NULL,
-  Body             NVARCHAR(500) NOT NULL,
+  Title            NVARCHAR(150) NOT NULL,   -- event key, e.g. payment.success or status.Paid (the front-end translates it)
+  Body             NVARCHAR(500) NOT NULL,   -- the event's parameters as JSON, e.g. {"reference":"VB-..."}
   IsRead           BIT NOT NULL CONSTRAINT DF_Notif_Read DEFAULT 0,
   BookingId        INT NULL,
   CreatedAt        DATETIME2 NOT NULL CONSTRAINT DF_Notif_Created DEFAULT SYSUTCDATETIME(),

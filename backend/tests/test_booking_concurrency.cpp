@@ -11,102 +11,13 @@
 
 #include "core/api_error.hpp"
 #include "core/config.hpp"
-#include "db/pool.hpp"
-#include "db/query.hpp"
+#include "db_fixture.hpp"
 #include "services/booking_service.hpp"
 
-namespace {
 
-std::string connectionString() {
-  return envOr("DB_CONNECTION_STRING",
-               "Driver={ODBC Driver 18 for SQL Server};Server=localhost\\SQLEXPRESS01;Database=VisaBooking;"
-               "Trusted_Connection=Yes;TrustServerCertificate=Yes;");
-}
+using dbtest::Fixture;
+using dbtest::makeInput;
 
-struct Fixture {
-  std::unique_ptr<db::ConnectionPool> pool;
-  int visaId = 0, visaTypeId = 0, centerId = 0, userA = 0, userB = 0;
-  std::vector<int> slots;
-
-  bool init(std::string& reason) {
-    try {
-      pool = std::make_unique<db::ConnectionPool>(connectionString(), 4, 10);
-      auto lease = pool->acquire();
-      nanodbc::connection& c = lease.conn();
-      {
-        auto r = db::Query(c, "SELECT TOP 1 v.VisaId, v.VisaTypeId FROM dbo.Visas v JOIN dbo.VisaTypes t "
-                              "ON t.VisaTypeId = v.VisaTypeId WHERE t.Code = 'TOURIST' ORDER BY v.VisaId").run();
-        if (!r.next()) { reason = "no demo data (run reset-demo.ps1)"; return false; }
-        visaId = db::num(r, 0);
-        visaTypeId = db::num(r, 1);
-      }
-      {
-        auto r = db::Query(c, "SELECT TOP 1 CenterId FROM dbo.Centers ORDER BY CenterId").run();
-        if (!r.next()) { reason = "no centers"; return false; }
-        centerId = db::num(r, 0);
-      }
-      {
-        auto r = db::Query(c, "SELECT TOP 2 UserId FROM dbo.Users WHERE Role = 'User' ORDER BY UserId").run();
-        if (!r.next()) { reason = "no users"; return false; }
-        userA = db::num(r, 0);
-        if (!r.next()) { reason = "need two users"; return false; }
-        userB = db::num(r, 0);
-      }
-      return true;
-    } catch (const std::exception& e) {
-      reason = e.what();
-      return false;
-    }
-  }
-
-  // A temporary slot about a year ahead; `offsetDays` keeps the slots of one test apart.
-  int makeSlot(int offsetDays, int capacity) {
-    auto lease = pool->acquire();
-    auto r = db::Query(lease.conn(),
-                       "INSERT INTO dbo.Slots (CenterId, VisaTypeId, SlotDate, SlotTime, Capacity, BookedCount) "
-                       "OUTPUT INSERTED.SlotId VALUES (?, ?, DATEADD(DAY, " + std::to_string(offsetDays) +
-                       ", CAST(GETDATE() AS DATE)), '09:00', ?, 0)").i(centerId).i(visaTypeId).i(capacity).run();
-    r.next();
-    const int id = r.get<int>(0);
-    slots.push_back(id);
-    return id;
-  }
-
-  int bookedCount(int slotId) {
-    auto lease = pool->acquire();
-    auto r = db::Query(lease.conn(), "SELECT BookedCount FROM dbo.Slots WHERE SlotId = ?").i(slotId).run();
-    r.next();
-    return db::num(r, 0);
-  }
-
-  ~Fixture() {
-    if (!pool) return;
-    try {
-      auto lease = pool->acquire();
-      for (int s : slots) {
-        db::Query(lease.conn(), "DELETE h FROM dbo.StatusHistory h JOIN dbo.Bookings b ON b.BookingId = h.BookingId WHERE b.SlotId = ?").i(s).run();
-        db::Query(lease.conn(), "DELETE a FROM dbo.Applicants a JOIN dbo.Bookings b ON b.BookingId = a.BookingId WHERE b.SlotId = ?").i(s).run();
-        db::Query(lease.conn(), "DELETE FROM dbo.Bookings WHERE SlotId = ?").i(s).run();
-        db::Query(lease.conn(), "DELETE FROM dbo.Slots WHERE SlotId = ?").i(s).run();
-      }
-    } catch (...) {
-    }
-  }
-};
-
-CreateBookingInput makeInput(int visaId, int slotId) {
-  CreateBookingInput in;
-  in.visaId = visaId;
-  in.slotId = slotId;
-  in.applicant.fullName = "Test Applicant";
-  in.applicant.passportNumber = "TEST12345";
-  in.applicant.nationality = "Egyptian";
-  in.applicant.dateOfBirth = "1990-05-17";
-  in.applicant.passportExpiry = "2045-01-01";
-  return in;
-}
-
-}  // namespace
 
 TEST(BookingConcurrency, TwoBookingsForTheLastSlotExactlyOneWins) {
   Fixture fx;
