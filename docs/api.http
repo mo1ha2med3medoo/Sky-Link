@@ -208,3 +208,19 @@ Authorization: Bearer {{adminLogin2.response.body.token}}
 ### CSV exports
 GET {{baseUrl}}/admin/export/bookings.csv?status=Paid
 Authorization: Bearer {{adminLogin2.response.body.token}}
+
+
+### ------------------------------------------------------------------ Task 8: AI assistant
+GET {{baseUrl}}/chat/status
+
+###
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{ "language": "en", "messages": [ { "role": "user", "content": "How much is a tourist visa for Turkey?" } ] }
+
+### Arabic, and a booking reference (answered locally, never sent to an AI service)
+POST {{baseUrl}}/chat
+Content-Type: application/json
+
+{ "language": "ar", "messages": [ { "role": "user", "content": "إيه حالة الحجز VB-AAAA1111؟" } ] }

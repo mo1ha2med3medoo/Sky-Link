@@ -77,11 +77,19 @@ int main(int argc, char** argv) {
   registerPaymentRoutes(app, ctx);
   registerNotificationRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
+  registerChatRoutes(app, ctx);
 
   // Unknown routes return the same JSON error shape.
   CROW_CATCHALL_ROUTE(app)
   ([](const crow::request&) { return jsonError(404, "NOT_FOUND", "Route not found"); });
 
+  {
+    const nlohmann::json aiStatus = ctx.chat.status();
+    std::string providers;
+    for (const auto& p : aiStatus["providers"]) providers += std::string(providers.empty() ? "" : ", ") + p.get<std::string>();
+    logx::info("AI assistant: " + (providers.empty() ? std::string("no AI provider configured") : "providers = " + providers) + " (the offline FAQ is always available)");
+    if (cfg.ai.enabled && cfg.ai.groqApiKey.empty()) logx::warn("GROQ_API_KEY is not set: the assistant will use Ollama (if running) or the offline FAQ");
+  }
   ctx.reminders.start(cfg.reminderIntervalSeconds, cfg.reminderWindowHours);
   logx::info("Visa Booking API starting on http://localhost:" + std::to_string(cfg.port));
   try {

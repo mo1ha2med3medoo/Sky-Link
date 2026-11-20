@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../store/auth.jsx';
 import { useRefData } from '../store/refdata.jsx';
+import ChatWidget from './ChatWidget.jsx';
 import Footer from './Footer.jsx';
 import Navbar from './Navbar.jsx';
 
@@ -44,6 +45,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <ChatWidget />
     </div>
   );
 }

@@ -59,6 +59,11 @@ export default function Navbar() {
               {t('nav.bookings')}
             </NavLink>
           )}
+          {user && user.role === 'Admin' && (
+            <NavLink to="/admin" className="btn-primary btn-sm">
+              {t('nav.admin')}
+            </NavLink>
+          )}
         </nav>
 
         <div className="flex items-center gap-1.5">
@@ -114,6 +119,7 @@ export default function Navbar() {
             {user ? (
               <>
                 <NavLink to="/bookings" className={linkClass}>{t('nav.bookings')}</NavLink>
+                {user.role === 'Admin' && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
                 <NavLink to="/notifications" className={linkClass}>{t('nav.notifications')}{unread > 0 ? ` (${unread})` : ''}</NavLink>
                 <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
                 <button type="button" onClick={onLogout} className="btn-ghost justify-start">

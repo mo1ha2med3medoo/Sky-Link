@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { IconArrow, IconCalendar, IconGlobe, IconHeadset, IconPin, IconRoute, IconSearch, IconShield, IconZap } from '../components/icons.jsx';
 import { Field, Skeleton } from '../components/ui.jsx';
 import { formatNumber } from '../lib/format.js';
+import { isAdmin } from '../lib/roles.js';
 import { useLocalized } from '../lib/useLocalized.js';
 import { useAuth } from '../store/auth.jsx';
 import { useRefData } from '../store/refdata.jsx';
@@ -272,9 +273,24 @@ function FinalCta() {
   );
 }
 
+function AdminBanner() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  if (!isAdmin(user)) return null;
+  return (
+    <div className="bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
+      <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+        <span>{t('admin.banner.text', { name: user.fullName.split(' ')[0] })}</span>
+        <Link to="/admin" className="btn-primary btn-sm">{t('admin.banner.open')}</Link>
+      </div>
+    </div>
+  );
+}
+
 export default function Landing() {
   return (
     <>
+      <AdminBanner />
       <Hero />
       <Stats />
       <HowItWorks />

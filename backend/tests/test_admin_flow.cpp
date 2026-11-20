@@ -240,7 +240,7 @@ TEST(AdminFlow, AgentsCanBeCreatedAndDeactivatedButAdminsAreProtected) {
   INIT_OR_SKIP(fx);
   Services sv(*fx.pool);
   AuditCtx ac{fx.adminId, "127.0.0.1"};
-  const std::string email = "test-agent-" + std::to_string(fx.adminId * 7919 + fx.userA) + "@visa-demo.example";
+  const std::string email = "test-agent-" + fx.scalarText("SELECT CONVERT(VARCHAR(30), DATEDIFF_BIG(MILLISECOND, '2020-01-01', SYSUTCDATETIME()))") + "@visa-demo.example";  // unique for every run
   Defer cleanup{[&] {
     fx.scalar("DELETE a FROM dbo.AgentAvailability a JOIN dbo.Users u ON u.UserId = a.AgentId WHERE u.Email = '" + email + "'; SELECT 0");
     fx.scalar("DELETE FROM dbo.Users WHERE Email = '" + email + "'; SELECT 0");
@@ -254,7 +254,8 @@ TEST(AdminFlow, AgentsCanBeCreatedAndDeactivatedButAdminsAreProtected) {
   const int id = agent["id"].get<int>();
   EXPECT_EQ(agent["role"].get<std::string>(), "Agent");
   EXPECT_EQ(fx.scalar("SELECT COUNT(*) FROM dbo.AgentAvailability WHERE AgentId = " + std::to_string(id)), 1);
-  EXPECT_EQ(fx.scalar("SELECT COUNT(*) FROM dbo.AuditLog WHERE ActionType = 'user.create' AND Details LIKE N'%password%'"), 0);  // never in the log
+  EXPECT_EQ(fx.scalar("SELECT COUNT(*) FROM dbo.AuditLog WHERE ActionType = 'user.create' AND EntityId = '" + std::to_string(id) + "' AND Details LIKE N'%password%'"), 0);  // never in the log
+  EXPECT_EQ(auditRows(fx, "user.create", id), 1);
   EXPECT_EQ(codeOf([&] { sv.admin.createAgent(body, ac); }), "EMAIL_TAKEN");
   json weak = body;
   weak["email"] = "other-" + email;

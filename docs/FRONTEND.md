@@ -41,3 +41,21 @@ Demo accounts are listed in `database/README.md` (the login page also has a "Fil
 - Payments and embassy integrations are simulated; every booking and payment page says so.
 - The documents step is a checklist (documents are checked at the center). Online upload is not part of this prototype.
 - Server error codes (`SLOT_FULL`, `INVALID_CREDENTIALS`, ...) are translated under `errors.*` in both languages.
+
+## Admin panel (`/admin`, Admin role only)
+The panel has its own layout (side menu on large screens, scrolling tabs on small ones). The **Admin** link appears in the navbar only for administrators, and the server checks the role again on every request.
+
+| Route | Page |
+|---|---|
+| `/admin` | Dashboard: KPI cards and charts (revenue, bookings by status and by center, top countries and visa types, user growth) and CSV exports |
+| `/admin/applications` | Applications: search, status filter, sort (merge or quick sort, our own code), paging, CSV export |
+| `/admin/applications/:id` | One application: details, payments, documents (accept / reject), status change with a note, timeline |
+| `/admin/visas` | Visas: change fees and times, add visas, manage required documents |
+| `/admin/countries` | Countries: add, edit, deactivate, delete |
+| `/admin/centers` | Centers (with the visa types each serves) and **Roads between centers**: a map editor for the graph used by "nearest appointment", with a warning when a center becomes unreachable |
+| `/admin/slots` | Appointments: filters, create in bulk (skips Friday and Saturday), change capacity, delete |
+| `/admin/users` | Users and support agents: create agents, activate / deactivate |
+| `/admin/audit` | Audit log of every admin change (who, what, which fields changed from/to) |
+| `/admin/benchmarks` | Runs our algorithms on growing inputs and charts the timings (log scale) |
+
+Charts use **Recharts** (`recharts` in `package.json`: run `npm install` after updating). Pure logic (filling missing days, grouping benchmark results, parsing audit details, validating the bulk-slots form) is in `src/lib/charts.js` and tested in `tests/admin.test.js`.

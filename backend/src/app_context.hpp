@@ -1,5 +1,6 @@
 #pragma once
 // Everything the controllers need, created once in main().
+#include "ai/http_client.hpp"
 #include "core/config.hpp"
 #include "db/pool.hpp"
 #include "services/admin_service.hpp"
@@ -7,6 +8,7 @@
 #include "services/auth_service.hpp"
 #include "services/booking_service.hpp"
 #include "services/catalog_service.hpp"
+#include "services/chat_service.hpp"
 #include "services/notification_service.hpp"
 #include "services/payment_service.hpp"
 #include "services/reminder_job.hpp"
@@ -22,6 +24,8 @@ struct AppContext {
   PaymentService payments;
   ReminderJob reminders;
   AuthService auth;
+  ai::CurlHttpClient http;
+  ChatService chat;
 
   explicit AppContext(AppConfig cfg)
       : config(std::move(cfg)),
@@ -33,5 +37,6 @@ struct AppContext {
         notifications(pool),
         payments(pool, bookings),
         reminders(pool),
-        auth(pool, config.jwtSecret, config.tokenTtlSeconds, config.loginMaxFailures, config.loginWindowSeconds) {}
+        auth(pool, config.jwtSecret, config.tokenTtlSeconds, config.loginMaxFailures, config.loginWindowSeconds),
+        chat(catalog, bookings, config.ai, http) {}
 };

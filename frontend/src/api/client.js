@@ -59,6 +59,24 @@ http.interceptors.response.use(
   }
 );
 
-export const get = (url, params) => http.get(url, { params }).then((r) => r.data);
-export const post = (url, body) => http.post(url, body).then((r) => r.data);
+// Empty values are not sent (so "?q=&status=" never reaches the server).
+const clean = (params) => (params ? Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined)) : undefined);
+
+export const get = (url, params, config) => http.get(url, { params: clean(params), ...config }).then((r) => r.data);
+export const post = (url, body, config) => http.post(url, body, config).then((r) => r.data);
+export const put = (url, body) => http.put(url, body).then((r) => r.data);
+export const del = (url) => http.delete(url).then((r) => r.data);
+
+// Downloads a file from the API (the token is sent, which a plain link could not do).
+export async function download(url, params, filename) {
+  const res = await http.get(url, { params: clean(params), responseType: 'blob', timeout: 60000 });
+  const href = URL.createObjectURL(res.data);
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
 export { http, baseURL };

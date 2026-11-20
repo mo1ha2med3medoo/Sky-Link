@@ -217,6 +217,14 @@ Every write below runs in one transaction **together with its audit-log row** (`
 | `GET /admin/benchmarks?quick=true` | Times every algorithm on growing inputs (JSON, ready to chart). `quick=false` uses the full sizes (up to 100,000 elements): use a Release build for meaningful numbers. Only one run at a time (`409 BUSY`). |
 | `POST /admin/reminders/run?hours=24` | See Notifications. |
 
+## AI assistant (see AI.md)
+### `GET /chat/status`
+`{ "enabled": true, "providers": ["groq", "ollama"], "fallback": "faq" }`: which services are ready (no secrets).
+
+### `POST /chat`
+Open to visitors; a valid token raises the rate limit. Body: `{ "language": "ar" | "en", "messages": [ { "role": "user" | "assistant", "content": "..." } ] }` (1 to 30 messages, the last one from the user, each up to 4000 characters).
+`200`: `{ "reply": "...", "source": "groq" | "ollama" | "tracking" | "faq", "model": "...", "redacted": 2, "language": "en" }`. `redacted` is how many personal details were removed from the last question before it was processed. Errors: `400 VALIDATION_ERROR`, `429 RATE_LIMITED` (with `Retry-After`).
+
 ## Security notes
 - Passwords: PBKDF2-HMAC-SHA256, 120000 iterations, random salt. Tokens: HS256, secret from `JWT_SECRET`.
 - All SQL uses bound parameters; Arabic text is sent to SQL Server as hex-encoded UTF-16 (see `db/sql_text.hpp`).

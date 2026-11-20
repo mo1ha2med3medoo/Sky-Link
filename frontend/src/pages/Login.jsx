@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { Field, Spinner } from '../components/ui.jsx';
 import { errorMessage } from '../lib/errors.js';
+import { homeFor } from '../lib/roles.js';
 import { validateLogin } from '../lib/validation.js';
 import { useAuth } from '../store/auth.jsx';
 import { useToast } from '../store/toast.jsx';
@@ -18,9 +19,9 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [busy, setBusy] = useState(false);
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname || null; // a page the user wanted before being asked to sign in
 
-  if (ready && user) return <Navigate to={from} replace />;
+  if (ready && user) return <Navigate to={from || homeFor(user)} replace />;
 
   const set = (field) => (e) => setValues((v) => ({ ...v, [field]: e.target.value }));
 
@@ -34,7 +35,7 @@ export default function Login() {
     try {
       const u = await login(values.email.trim(), values.password);
       toast.success(t('auth.welcome', { name: u.fullName.split(' ')[0] }));
-      navigate(from, { replace: true });
+      navigate(from || homeFor(u), { replace: true });
     } catch (err) {
       setServerError(errorMessage(t, err));
     } finally {

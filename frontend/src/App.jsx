@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 
+import AdminRoute from './components/admin/AdminRoute.jsx';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import BookingDetails from './pages/BookingDetails.jsx';
@@ -14,6 +15,16 @@ import Payment from './pages/Payment.jsx';
 import Profile from './pages/Profile.jsx';
 import Receipt from './pages/Receipt.jsx';
 import Register from './pages/Register.jsx';
+import AdminApplicationDetail from './pages/admin/ApplicationDetail.jsx';
+import AdminApplications from './pages/admin/Applications.jsx';
+import AdminAudit from './pages/admin/Audit.jsx';
+import AdminBenchmarks from './pages/admin/Benchmarks.jsx';
+import AdminCenters from './pages/admin/Centers.jsx';
+import AdminCountries from './pages/admin/Countries.jsx';
+import AdminDashboard from './pages/admin/Dashboard.jsx';
+import AdminSlots from './pages/admin/Slots.jsx';
+import AdminUsers from './pages/admin/Users.jsx';
+import AdminVisas from './pages/admin/Visas.jsx';
 import Tracking from './pages/Tracking.jsx';
 import VisaDetails from './pages/VisaDetails.jsx';
 import VisaSearch from './pages/VisaSearch.jsx';
@@ -38,6 +49,18 @@ export default function App() {
           <Route path="receipt/:bookingId" element={<Receipt />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="profile" element={<Profile />} />
+        </Route>
+        <Route path="admin" element={<AdminRoute />}>
+          <Route index element={<AdminDashboard />} />
+          <Route path="applications" element={<AdminApplications />} />
+          <Route path="applications/:id" element={<AdminApplicationDetail />} />
+          <Route path="visas" element={<AdminVisas />} />
+          <Route path="countries" element={<AdminCountries />} />
+          <Route path="centers" element={<AdminCenters />} />
+          <Route path="slots" element={<AdminSlots />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="audit" element={<AdminAudit />} />
+          <Route path="benchmarks" element={<AdminBenchmarks />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
