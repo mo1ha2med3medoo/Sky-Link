@@ -9,6 +9,7 @@
 #include "services/booking_service.hpp"
 #include "services/catalog_service.hpp"
 #include "services/chat_service.hpp"
+#include "services/support_service.hpp"
 #include "services/notification_service.hpp"
 #include "services/payment_service.hpp"
 #include "services/reminder_job.hpp"
@@ -26,6 +27,7 @@ struct AppContext {
   AuthService auth;
   ai::CurlHttpClient http;
   ChatService chat;
+  SupportService support;
 
   explicit AppContext(AppConfig cfg)
       : config(std::move(cfg)),
@@ -38,5 +40,6 @@ struct AppContext {
         payments(pool, bookings),
         reminders(pool),
         auth(pool, config.jwtSecret, config.tokenTtlSeconds, config.loginMaxFailures, config.loginWindowSeconds),
-        chat(catalog, bookings, config.ai, http) {}
+        chat(catalog, bookings, config.ai, http),
+        support(pool) {}
 };

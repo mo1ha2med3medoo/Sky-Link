@@ -78,6 +78,7 @@ int main(int argc, char** argv) {
   registerNotificationRoutes(app, ctx);
   registerAdminRoutes(app, ctx);
   registerChatRoutes(app, ctx);
+  registerSupportRoutes(app, ctx);
 
   // Unknown routes return the same JSON error shape.
   CROW_CATCHALL_ROUTE(app)

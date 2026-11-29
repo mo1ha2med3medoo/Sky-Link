@@ -108,7 +108,7 @@ TEST(AdminFlow, AddingChangingAndRemovingAGraphEdge) {
   const int lo = cairo < aswan ? cairo : aswan, hi = cairo < aswan ? aswan : cairo;
   ASSERT_EQ(fx.scalar("SELECT COUNT(*) FROM dbo.CenterConnections WHERE FromCenterId = " + std::to_string(lo) + " AND ToCenterId = " + std::to_string(hi)), 0);
   Defer cleanup{[&] {
-    fx.scalar("DELETE FROM dbo.CenterConnections WHERE FromCenterId = " + std::to_string(lo) + " AND ToCenterId = " + std::to_string(hi) + "; SELECT 0");
+    fx.exec("DELETE FROM dbo.CenterConnections WHERE FromCenterId = " + std::to_string(lo) + " AND ToCenterId = " + std::to_string(hi));
     sv.appointments.reloadGraph();
   }};
 
@@ -205,7 +205,7 @@ TEST(AdminFlow, CountriesKeepArabicNamesAndRefuseToDeleteUsedOnes) {
   INIT_OR_SKIP(fx);
   Services sv(*fx.pool);
   AuditCtx ac{fx.adminId, "127.0.0.1"};
-  Defer cleanup{[&] { fx.scalar("DELETE FROM dbo.Countries WHERE Code = 'ZZ'; SELECT 0"); }};
+  Defer cleanup{[&] { fx.exec("DELETE FROM dbo.Countries WHERE Code = 'ZZ'"); }};
 
   json body = json::object();
   body["code"] = "zz";  // lower case is accepted and stored in capitals
@@ -242,8 +242,8 @@ TEST(AdminFlow, AgentsCanBeCreatedAndDeactivatedButAdminsAreProtected) {
   AuditCtx ac{fx.adminId, "127.0.0.1"};
   const std::string email = "test-agent-" + fx.scalarText("SELECT CONVERT(VARCHAR(30), DATEDIFF_BIG(MILLISECOND, '2020-01-01', SYSUTCDATETIME()))") + "@visa-demo.example";  // unique for every run
   Defer cleanup{[&] {
-    fx.scalar("DELETE a FROM dbo.AgentAvailability a JOIN dbo.Users u ON u.UserId = a.AgentId WHERE u.Email = '" + email + "'; SELECT 0");
-    fx.scalar("DELETE FROM dbo.Users WHERE Email = '" + email + "'; SELECT 0");
+    fx.exec("DELETE a FROM dbo.AgentAvailability a JOIN dbo.Users u ON u.UserId = a.AgentId WHERE u.Email = '" + email + "'");
+    fx.exec("DELETE FROM dbo.Users WHERE Email = '" + email + "'");
   }};
 
   json body = json::object();

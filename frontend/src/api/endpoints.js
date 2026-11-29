@@ -101,3 +101,16 @@ export const runBenchmarks = (quick) => get('/admin/benchmarks', { quick: quick 
 export const getChatStatus = () => get('/chat/status');
 // The server may try several AI services before it answers: allow up to 75 seconds.
 export const sendChat = (messages, language) => post('/chat', { messages, language }, { timeout: 75000 });
+
+// ---- human support ----
+export const getSupportStatus = () => get('/support/status');
+export const openSupport = ({ transcript, message, language, bookingId }) => post('/support/conversations', { transcript, message, language, bookingId });
+export const getCurrentSupport = () => get('/support/conversations/current');
+export const getSupportMessages = (id, after = 0) => get(`/support/conversations/${id}/messages`, { after });
+export const postSupportMessage = (id, content) => post(`/support/conversations/${id}/messages`, { content });
+export const closeSupport = (id, rating, comment) => post(`/support/conversations/${id}/close`, { rating, comment });
+export const claimSupport = (id) => post(`/support/conversations/${id}/claim`);
+export const saveSupportNotes = (id, notes) => put(`/support/conversations/${id}/notes`, { notes });
+export const getSupportInbox = (scope) => get('/support/inbox', { scope });
+export const getAgentAvailability = () => get('/support/availability');
+export const setAgentAvailability = (online) => put('/support/availability', { online });

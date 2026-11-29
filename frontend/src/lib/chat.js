@@ -3,7 +3,7 @@ export const STORAGE_KEY = 'skylink_chat';
 export const MAX_STORED = 20; // messages kept in the browser
 export const MAX_SENT = 8;    // earlier messages sent with a question
 export const MAX_INPUT = 500; // characters in one message
-const SOURCES = new Set(['groq', 'ollama', 'faq', 'tracking']);
+const SOURCES = new Set(['groq', 'ollama', 'faq', 'tracking', 'handoff']);
 
 export const SUGGESTIONS = {
   en: ['How do I book an appointment?', 'How much is a tourist visa for Turkey?', 'How do I pay?', 'Where is the nearest center?'],
@@ -44,6 +44,7 @@ export function loadChat(storage) {
         content: m.content,
         source: SOURCES.has(m.source) ? m.source : undefined,
         redacted: Number.isInteger(m.redacted) && m.redacted > 0 ? m.redacted : 0,
+        suggestHuman: m.suggestHuman === true,
       });
     }
     return out.slice(-MAX_STORED);

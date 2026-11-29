@@ -23,7 +23,7 @@ inline std::string connectionString() {
 
 struct Fixture {
   std::unique_ptr<db::ConnectionPool> pool;
-  int visaId = 0, visaTypeId = 0, centerId = 0, userA = 0, userB = 0, adminId = 0;
+  int visaId = 0, visaTypeId = 0, centerId = 0, userA = 0, userB = 0, adminId = 0, agentId = 0, agent2Id = 0;
   std::string startedAt;  // database time when the test started (used to remove the e-mails it caused)
   std::vector<int> slots;
 
@@ -51,6 +51,14 @@ struct Fixture {
         if (!r.next()) { reason = "need two users"; return false; }
         userB = db::num(r, 0);
       }
+      // test agents left behind by an earlier run whose clean-up did not work
+      db::Query(c, "DELETE a FROM dbo.AgentAvailability a JOIN dbo.Users u ON u.UserId = a.AgentId WHERE u.Email LIKE 'test-agent-%@visa-demo.example'").run();
+      db::Query(c, "DELETE FROM dbo.Users WHERE Email LIKE 'test-agent-%@visa-demo.example'").run();
+      {
+        auto r = db::Query(c, "SELECT UserId FROM dbo.Users WHERE Email IN ('agent1@visa-demo.example', 'agent2@visa-demo.example') ORDER BY Email").run();
+        if (r.next()) agentId = db::num(r, 0);
+        if (r.next()) agent2Id = db::num(r, 0);
+      }
       {
         auto r = db::Query(c, "SELECT TOP 1 UserId FROM dbo.Users WHERE Role = 'Admin' ORDER BY UserId").run();
         if (!r.next()) { reason = "no admin user"; return false; }
@@ -66,6 +74,13 @@ struct Fixture {
       reason = e.what();
       return false;
     }
+  }
+
+  // Runs a statement that changes data (UPDATE / DELETE / INSERT). Nothing is read back: reading a result
+  // from such a statement fails with "Invalid cursor state".
+  void exec(const std::string& sql) {
+    auto lease = pool->acquire();
+    db::Query(lease.conn(), sql).run();
   }
 
   // One number from a query written by the test itself (only integers are ever put into the text).
@@ -115,6 +130,12 @@ struct Fixture {
       if (!startedAt.empty()) {  // startedAt comes from the database (digits, dashes, colons), never from a user
         db::Query(lease.conn(), "DELETE FROM dbo.EmailOutbox WHERE CreatedAt >= CAST('" + startedAt + "' AS DATETIME2)").run();
         db::Query(lease.conn(), "DELETE FROM dbo.AuditLog WHERE CreatedAt >= CAST('" + startedAt + "' AS DATETIME2)").run();
+        const std::string mine = "s.UserId IN (" + std::to_string(userA) + ", " + std::to_string(userB) + ") AND s.CreatedAt >= CAST('" + startedAt + "' AS DATETIME2)";
+        db::Query(lease.conn(), "DELETE m FROM dbo.ChatMessages m JOIN dbo.ChatSessions s ON s.SessionId = m.SessionId WHERE " + mine).run();
+        db::Query(lease.conn(), "DELETE t FROM dbo.SupportTickets t JOIN dbo.ChatSessions s ON s.SessionId = t.SessionId WHERE " + mine).run();
+        db::Query(lease.conn(), "DELETE s FROM dbo.ChatSessions s WHERE " + mine).run();
+        db::Query(lease.conn(), "DELETE FROM dbo.Notifications WHERE NotificationType = 'Support' AND UserId IN (" + std::to_string(userA) + ", " + std::to_string(userB) +
+                                    ") AND CreatedAt >= CAST('" + startedAt + "' AS DATETIME2)").run();
       }
     } catch (...) {
     }

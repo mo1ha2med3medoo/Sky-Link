@@ -10,3 +10,4 @@ void registerPaymentRoutes(App& app, AppContext& ctx);
 void registerNotificationRoutes(App& app, AppContext& ctx);
 void registerAdminRoutes(App& app, AppContext& ctx);
 void registerChatRoutes(App& app, AppContext& ctx);
+void registerSupportRoutes(App& app, AppContext& ctx);

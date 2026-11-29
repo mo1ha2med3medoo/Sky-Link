@@ -54,8 +54,9 @@ nlohmann::json ChatService::status() const {
   return j;
 }
 
-std::string ChatService::answerFromFaq(const std::string& question, const std::string& lang) const {
+std::string ChatService::answerFromFaq(const std::string& question, const std::string& lang, bool& matched) const {
   const auto hit = ai::matchFaq(question, lang);
+  matched = hit.has_value();
   return hit ? hit->answer : ai::faqFallback(lang);
 }
 
@@ -71,6 +72,7 @@ nlohmann::json ChatService::reply(const std::vector<ai::ChatMessage>& messages, 
   const std::string lang = ai::detectLanguage(original, languageHint);
   nlohmann::json out;
   out["language"] = lang;
+  out["suggestHuman"] = false;
 
   // A booking reference is answered here from the public tracking data: it never goes to an AI service.
   const std::vector<std::string> refs = ai::extractBookingRefs(original);
@@ -88,6 +90,16 @@ nlohmann::json ChatService::reply(const std::vector<ai::ChatMessage>& messages, 
     out["reply"] = text;
     out["source"] = "tracking";
     out["redacted"] = 0;
+    return out;
+  }
+
+  // The user asked for a person: no AI is needed, the chat window shows the "Talk to a human" button.
+  if (ai::wantsHuman(original)) {
+    out["reply"] = lang == "ar" ? "أكيد، أقدر أوصلك بموظف دعم. اضغط «كلّم موظف» تحت واكتب له اللي محتاجه."
+                                : "Sure, I can connect you with a support agent. Press \"Talk to a human\" below and tell them what you need.";
+    out["source"] = "handoff";
+    out["redacted"] = 0;
+    out["suggestHuman"] = true;
     return out;
   }
 
@@ -115,8 +127,10 @@ nlohmann::json ChatService::reply(const std::vector<ai::ChatMessage>& messages, 
     out["source"] = result.provider;
     out["model"] = result.model;
   } else {
-    out["reply"] = answerFromFaq(question, lang);
+    bool matched = false;
+    out["reply"] = answerFromFaq(question, lang, matched);
     out["source"] = "faq";
+    out["suggestHuman"] = !matched;  // nothing found: offer a person
   }
   return out;
 }

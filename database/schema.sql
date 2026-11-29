@@ -1,12 +1,4 @@
-﻿/* =====================================================================
-   Visa Booking System - schema.sql  (SQL Server, T-SQL)
-   Creates database VisaBooking if missing, then DROPS and RECREATES all
-   tables. Safe to run repeatedly; it wipes existing data.
-   Password hash format used by the API (Task 4):
-     pbkdf2$sha256$<iterations>$<saltHex>$<hashHex>
-   Graph note: CenterConnections stores each UNDIRECTED edge once
-   (FromCenterId < ToCenterId). The API loads both directions in memory.
-   ===================================================================== */
+﻿
 IF DB_ID(N'VisaBooking') IS NULL CREATE DATABASE VisaBooking;
 GO
 USE VisaBooking;
@@ -247,8 +239,8 @@ CREATE TABLE dbo.Notifications (
   NotificationId   INT IDENTITY(1,1) CONSTRAINT PK_Notifications PRIMARY KEY,
   UserId           INT NOT NULL,
   NotificationType VARCHAR(30) NOT NULL,
-  Title            NVARCHAR(150) NOT NULL,   -- event key, e.g. payment.success or status.Paid (the front-end translates it)
-  Body             NVARCHAR(500) NOT NULL,   -- the event's parameters as JSON, e.g. {"reference":"VB-..."}
+  Title            NVARCHAR(150) NOT NULL,  
+  Body             NVARCHAR(500) NOT NULL,   
   IsRead           BIT NOT NULL CONSTRAINT DF_Notif_Read DEFAULT 0,
   BookingId        INT NULL,
   CreatedAt        DATETIME2 NOT NULL CONSTRAINT DF_Notif_Created DEFAULT SYSUTCDATETIME(),

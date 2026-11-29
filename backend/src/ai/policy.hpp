@@ -58,6 +58,27 @@ inline std::vector<std::string> extractBookingRefs(const std::string& text) {
   return out;
 }
 
+// True when the message asks for a person instead of the assistant ("talk to a human", "عايز اكلم موظف").
+inline bool wantsHuman(const std::string& text) {
+  const std::string n = algo::text::normalize(text);
+  const std::vector<std::string> words = algo::text::tokenize(n);
+  auto hasWord = [&](const char* w) {
+    for (const std::string& t : words)
+      if (t == w) return true;
+    return false;
+  };
+  auto has = [&](const char* phrase) { return n.find(phrase) != std::string::npos; };
+  if (hasWord("human") || hasWord("representative") || hasWord("operator") || hasWord("livechat")) return true;
+  if (hasWord("agent") && (has("an agent") || has("to agent") || has("agent please") || has("with agent") || has("live agent") || has("support agent") || has("human agent") || words.size() <= 3))
+    return true;
+  for (const char* phrase : {"real person", "actual person", "to a person", "with a person", "to person", "talk to someone", "speak to someone", "speak with someone", "customer service",
+                             "customer support", "live chat", "talk to support", "speak to support", "contact support"})
+    if (has(phrase)) return true;
+  for (const char* phrase : {"موظف", "بشري", "شخص حقيقي", "انسان", "خدمة العملاء", "اكلم حد", "كلم حد", "حد يكلمني", "حد من الدعم", "دعم فني", "ممثل خدمة", "اتكلم مع"})
+    if (n.find(algo::text::normalize(phrase)) != std::string::npos) return true;
+  return false;
+}
+
 // The conversation sent by the browser is untrusted: keep only user/assistant turns, drop empty ones,
 // cut each message, keep the last `maxMessages`, and start with a user turn.
 inline std::vector<ChatMessage> trimHistory(const std::vector<ChatMessage>& in, std::size_t maxMessages, std::size_t maxCharsEach) {

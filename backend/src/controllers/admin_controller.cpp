@@ -39,6 +39,7 @@ crow::response csvResponse(const std::string& body, const std::string& filename)
   crow::response r(200, body);
   r.set_header("Content-Type", "text/csv; charset=utf-8");
   r.set_header("Content-Disposition", "attachment; filename=\"" + filename + "\"");
+  applySecurityHeaders(r);
   return r;
 }
 
@@ -86,6 +87,7 @@ void registerAdminRoutes(App& app, AppContext& ctx) {
       if (!lock.owns_lock()) throw ApiError(409, "BUSY", "A benchmark is already running");
       crow::response r(200, algo::bench::runBenchmarksJson(queryString(req, "quick") != "false"));
       r.set_header("Content-Type", "application/json; charset=utf-8");
+      applySecurityHeaders(r);
       return r;
     });
   });

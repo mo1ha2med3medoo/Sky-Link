@@ -224,3 +224,41 @@ POST {{baseUrl}}/chat
 Content-Type: application/json
 
 { "language": "ar", "messages": [ { "role": "user", "content": "إيه حالة الحجز VB-AAAA1111؟" } ] }
+
+
+### ------------------------------------------------------------------ Task 9: human support
+### Is anybody online?
+GET {{baseUrl}}/support/status
+
+### The applicant asks for a person (token of a normal user)
+POST {{baseUrl}}/support/conversations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "language": "en", "transcript": [ { "role": "user", "content": "My payment failed" }, { "role": "assistant", "content": "Please try another card." } ], "message": "It failed twice" }
+
+### Agent login, inbox and taking the chat
+# @name agentLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "agent1@visa-demo.example", "password": "Agent@12345" }
+
+###
+GET {{baseUrl}}/support/inbox?scope=waiting
+Authorization: Bearer {{agentLogin.response.body.token}}
+
+###
+POST {{baseUrl}}/support/conversations/1/claim
+Authorization: Bearer {{agentLogin.response.body.token}}
+
+###
+POST {{baseUrl}}/support/conversations/1/messages
+Authorization: Bearer {{agentLogin.response.body.token}}
+Content-Type: application/json
+
+{ "content": "Hello, I can help you with the payment." }
+
+### Polling: only what is newer than message 10
+GET {{baseUrl}}/support/conversations/1/messages?after=10
+Authorization: Bearer {{token}}

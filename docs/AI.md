@@ -4,11 +4,12 @@ The assistant answers questions about using SkyLink: how to book, pay, cancel or
 
 ## How a question is answered
 1. **Rate limit**: 30 messages per 10 minutes for a signed-in user, 12 for a visitor (counted per IP address). Over the limit: `429 RATE_LIMITED` with `Retry-After`.
-2. **Booking reference** (`VB-XXXXXXXX`) in the question: answered locally from the public tracking data. It never goes to an AI service.
-3. **Personal data is removed** from the whole conversation before anything leaves the server (see below).
-4. **Grounding**: the real catalog is added to the prompt for the countries, visa types and centers the question mentions (fee, processing days, validity, maximum stay). The model is told to use only these facts and to say "I do not have that information" otherwise, so it cannot invent prices.
-5. **Providers are tried in order**: the Groq models (default `openai/gpt-oss-120b`, then `openai/gpt-oss-20b`, then `allam-2-7b`), then **Ollama** on this computer (works offline).
-6. **Offline FAQ**: if no provider answers, 17 built-in questions (Arabic and English) are matched by keywords, so the chat always replies.
+2. **Asking for a person** ("talk to a human", "عايز اكلم موظف"): no AI is used; the answer offers the **Talk to a human** button (see SUPPORT.md). The same button is offered whenever the offline FAQ cannot answer.
+3. **Booking reference** (`VB-` followed by 6 to 8 letters or digits) in the question: answered locally from the public tracking data. It never goes to an AI service.
+4. **Personal data is removed** from the whole conversation before anything leaves the server (see below).
+5. **Grounding**: the real catalog is added to the prompt for the countries, visa types and centers the question mentions (fee, processing days, validity, maximum stay). The model is told to use only these facts and to say "I do not have that information" otherwise, so it cannot invent prices.
+6. **Providers are tried in order**: the Groq models (default `openai/gpt-oss-120b`, then `openai/gpt-oss-20b`, then `allam-2-7b`), then **Ollama** on this computer (works offline).
+7. **Offline FAQ**: if no provider answers, 17 built-in questions (Arabic and English) are matched by keywords, so the chat always replies.
 
 ## Failover (circuit breaker)
 Each question has a time budget of 45 seconds: once it is used, no further provider is started and the offline FAQ answers. A provider that fails is skipped for a while so a dead service does not slow every question: bad key or model (401/403/404) 10 minutes, rate limit (429) 30 seconds, three other failures in a row 60 seconds. One successful answer resets the count.

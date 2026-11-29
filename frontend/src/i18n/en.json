@@ -17,7 +17,8 @@
     "register": "Create account",
     "logout": "Sign out",
     "notifications": "Notifications",
-    "admin": "Admin"
+    "admin": "Admin",
+    "support": "Support inbox"
   },
   "common": {
     "all": "All",
@@ -127,7 +128,11 @@
     "COUNTRY_NOT_FOUND": "Country not found.",
     "CONNECTION_NOT_FOUND": "Road not found.",
     "DOCUMENT_NOT_FOUND": "Document not found.",
-    "BUSY": "A benchmark is already running. Try again in a moment."
+    "BUSY": "A benchmark is already running. Try again in a moment.",
+    "ALREADY_CLAIMED": "Another agent already took this conversation.",
+    "CONVERSATION_CLOSED": "This conversation is closed.",
+    "CONVERSATION_NOT_FOUND": "Conversation not found.",
+    "PAYLOAD_TOO_LARGE": "The request is too large."
   },
   "notFound": {
     "title": "Page not found",
@@ -436,6 +441,14 @@
     "reminder": {
       "title": "Appointment reminder",
       "body": "Your appointment for booking {{reference}} is coming up: {{when}}."
+    },
+    "supportJoined": {
+      "title": "A support agent joined",
+      "body": "{{agent}} joined your chat. Open the assistant to reply."
+    },
+    "supportReply": {
+      "title": "New reply from support",
+      "body": "{{agent}} replied to you. Open the assistant to read it."
     }
   },
   "admin": {
@@ -799,7 +812,82 @@
       "groq": "Answered by AI",
       "ollama": "Answered by AI (local model)",
       "faq": "Offline answer: the AI is unavailable right now",
-      "tracking": "From the booking status"
+      "tracking": "From the booking status",
+      "handoff": "Connecting you to support"
     }
+  },
+  "support": {
+    "title": "Support chat",
+    "subtitle": "A real person from the SkyLink team",
+    "talk": "Talk to a human",
+    "loginRequired": "Please sign in to talk to a support agent.",
+    "loading": "Connecting…",
+    "waiting": "You are number {{position}} in line. An agent will join soon.",
+    "noAgents": "No agent is online right now. Write your question: we will notify you here and with the bell when someone replies.",
+    "agentsOnline_one": "{{count}} agent is online.",
+    "agentsOnline_other": "{{count}} agents are online.",
+    "active": "You are chatting with {{agent}}.",
+    "closed": "This conversation has ended.",
+    "placeholder": "Write to the agent…",
+    "backToAssistant": "Back to the assistant",
+    "endChatLink": "End the chat",
+    "rateTitle": "How was the support?",
+    "stars": "{{count}} out of 5",
+    "commentPlaceholder": "Add a comment (optional)",
+    "keepChatting": "Keep chatting",
+    "endChat": "End chat",
+    "fromAssistant": "SkyLink assistant",
+    "agent": "Support agent",
+    "applicant": "Applicant",
+    "events": {
+      "joined": "{{agent}} joined the chat",
+      "closedByYou": "You ended the chat",
+      "closedByApplicant": "The applicant ended the chat",
+      "closedByAgent": "The agent ended the chat"
+    }
+  },
+  "agent": {
+    "forbiddenTitle": "Support team only",
+    "forbiddenText": "Your account does not have access to the support inbox.",
+    "title": "Support inbox",
+    "subtitle": "Answer applicants live.",
+    "online": "Online",
+    "offline": "Offline",
+    "offlineNote": "You are offline: applicants see that no agent is available. Switch to online to appear as available.",
+    "tabWaiting": "Waiting",
+    "tabMine": "My chats",
+    "tabClosed": "Closed",
+    "list": "Conversations",
+    "empty": {
+      "waiting": "Nobody is waiting",
+      "mine": "You have no open chats",
+      "closed": "No closed chats yet"
+    },
+    "emptyText": "New conversations appear here by themselves.",
+    "waitingMinutes": "{{count}} min",
+    "pickTitle": "Choose a conversation",
+    "pickText": "Select a chat from the list to read it.",
+    "back": "Back",
+    "claim": "Take this chat",
+    "close": "Close chat",
+    "closeTitle": "Close this chat?",
+    "closeText": "The applicant will be told that the chat ended.",
+    "closedInfo": "This chat is closed.",
+    "claimFirst": "Take this chat to answer.",
+    "assignedTo": "This chat belongs to {{agent}}.",
+    "replyPlaceholder": "Write your reply…",
+    "details": "Details",
+    "applicant": "Applicant",
+    "started": "Started",
+    "language": "Language",
+    "booking": "Booking",
+    "rating": "Rating",
+    "notes": "Internal notes",
+    "notesHint": "Only the support team sees these.",
+    "saveNotes": "Save notes",
+    "notesSaved": "Notes saved."
+  },
+  "a11y": {
+    "skip": "Skip to content"
   }
 }

@@ -24,7 +24,7 @@ class ChatService {
  public:
   ChatService(CatalogService& catalog, BookingService& bookings, const AiConfig& config, ai::HttpClient& http);
 
-  // { reply, source: groq|ollama|tracking|faq, model?, redacted, language }
+  // { reply, source: groq|ollama|tracking|handoff|faq, model?, redacted, language, suggestHuman }
   nlohmann::json reply(const std::vector<ai::ChatMessage>& messages, const std::string& languageHint, const std::string& rateKey, bool authenticated);
 
   // { enabled, providers: [...], fallback: "faq" } - which services are ready (no secrets)
@@ -32,7 +32,8 @@ class ChatService {
 
  private:
   static std::vector<std::shared_ptr<ai::ChatProvider>> buildProviders(const AiConfig& cfg, ai::HttpClient& http);
-  std::string answerFromFaq(const std::string& question, const std::string& lang) const;
+  // The offline answer; `matched` is false when it is only the generic "I could not find an answer" text.
+  std::string answerFromFaq(const std::string& question, const std::string& lang, bool& matched) const;
 
   CatalogService& catalog_;
   BookingService& bookings_;

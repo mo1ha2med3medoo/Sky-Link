@@ -225,6 +225,24 @@ Every write below runs in one transaction **together with its audit-log row** (`
 Open to visitors; a valid token raises the rate limit. Body: `{ "language": "ar" | "en", "messages": [ { "role": "user" | "assistant", "content": "..." } ] }` (1 to 30 messages, the last one from the user, each up to 4000 characters).
 `200`: `{ "reply": "...", "source": "groq" | "ollama" | "tracking" | "faq", "model": "...", "redacted": 2, "language": "en" }`. `redacted` is how many personal details were removed from the last question before it was processed. Errors: `400 VALIDATION_ERROR`, `429 RATE_LIMITED` (with `Retry-After`).
 
+## Human support (see SUPPORT.md)
+| Method and path | Who | What it does |
+|---|---|---|
+| `GET /support/status` | anyone | `{ agentsOnline, waiting }` |
+| `POST /support/conversations` | signed in | Escalate: `{ transcript: [{role, content}], message?, language, bookingId? }`. `201` for a new conversation, `200` when the applicant already has an open one. Returns `{ created, conversation, messages }` |
+| `GET /support/conversations/current` | signed in | The applicant's open conversation: `{ conversation \| null, messages }` |
+| `GET /support/conversations/{id}/messages?after=N` | owner, agent, admin | Messages after id `N` (polling) and the conversation state |
+| `POST /support/conversations/{id}/messages` | owner, assigned agent | `{ content }` (max 1000 characters). `409 CONVERSATION_CLOSED`, `403 FORBIDDEN`, `429 RATE_LIMITED` |
+| `POST /support/conversations/{id}/close` | owner, assigned agent, admin | `{ rating?: 1-5, comment? }` (rating and comment only count when the applicant closes) |
+| `POST /support/conversations/{id}/claim` | agent, admin | Take a waiting conversation. `409 ALREADY_CLAIMED` if somebody else did |
+| `PUT /support/conversations/{id}/notes` | agent, admin | `{ notes }` internal notes (max 1000 characters) |
+| `GET /support/inbox?scope=waiting\|mine\|closed` | agent, admin | The list, newest activity first (waiting: oldest first) |
+| `GET / PUT /support/availability` | agent, admin | `{ online }` |
+
+A conversation: `{ id, status: Escalated \| HumanActive \| Closed, subject, agentName, bookingReference, rating, queuePosition (while waiting), createdAt }`; for staff also `userName`, `agentId`, `notes`. A message: `{ id, sender: user \| agent \| bot \| system, text, agentName?, event?, arg?, createdAt }` (system lines carry an `event` such as `joined` or `closed`, translated by the front-end).
+
+`POST /chat` now also returns `suggestHuman` (the front-end shows the **Talk to a human** button) and `source: "handoff"` when the question asked for a person.
+
 ## Security notes
 - Passwords: PBKDF2-HMAC-SHA256, 120000 iterations, random salt. Tokens: HS256, secret from `JWT_SECRET`.
 - All SQL uses bound parameters; Arabic text is sent to SQL Server as hex-encoded UTF-16 (see `db/sql_text.hpp`).

@@ -1,8 +1,4 @@
-﻿/* Task 6 migration: use this INSTEAD of reset-demo.ps1 if you want to keep the data you already have.
-   - adds Payments.FailureReason
-   - converts the old demo notifications ("Application update") to the new event-key format
-   Safe to run more than once. Run it in SSMS (or: Invoke-Sqlcmd -InputFile ...). */
-USE VisaBooking;
+﻿USE VisaBooking;
 GO
 IF COL_LENGTH('dbo.Payments', 'FailureReason') IS NULL
   ALTER TABLE dbo.Payments ADD FailureReason VARCHAR(40) NULL;

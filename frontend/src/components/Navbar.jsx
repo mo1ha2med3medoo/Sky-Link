@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 
 import { useTheme } from '../lib/useTheme.js';
+import { isStaff } from '../lib/roles.js';
 import { useAuth } from '../store/auth.jsx';
 import { useNotifications } from '../store/notifications.jsx';
 import { IconBell, IconGlobe, IconLogout, IconMenu, IconMoon, IconSun, IconUser, IconX } from './icons.jsx';
@@ -64,6 +65,11 @@ export default function Navbar() {
               {t('nav.admin')}
             </NavLink>
           )}
+          {user && isStaff(user) && (
+            <NavLink to="/agent" className={user.role === 'Agent' ? 'btn-primary btn-sm' : linkClass}>
+              {t('nav.support')}
+            </NavLink>
+          )}
         </nav>
 
         <div className="flex items-center gap-1.5">
@@ -120,6 +126,7 @@ export default function Navbar() {
               <>
                 <NavLink to="/bookings" className={linkClass}>{t('nav.bookings')}</NavLink>
                 {user.role === 'Admin' && <NavLink to="/admin" className={linkClass}>{t('nav.admin')}</NavLink>}
+                {isStaff(user) && <NavLink to="/agent" className={linkClass}>{t('nav.support')}</NavLink>}
                 <NavLink to="/notifications" className={linkClass}>{t('nav.notifications')}{unread > 0 ? ` (${unread})` : ''}</NavLink>
                 <NavLink to="/profile" className={linkClass}>{t('nav.profile')}</NavLink>
                 <button type="button" onClick={onLogout} className="btn-ghost justify-start">

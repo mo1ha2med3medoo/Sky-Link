@@ -69,6 +69,14 @@ inline EmailText renderEmail(const std::string& event, const Params& p, const st
     t.subject = ar ? "فشل الدفع للحجز " + ref : "Payment failed for booking " + ref;
     t.body = ar ? "لم تنجح عملية الدفع: " + reasonLabel(param(p, "reason"), true) + ".\nيمكنك المحاولة مرة أخرى ببطاقة أخرى."
                 : "The payment did not go through: " + reasonLabel(param(p, "reason"), false) + ".\nYou can try again with another card.";
+  } else if (event == "support.joined") {
+    const std::string agent = param(p, "agent");
+    t.subject = ar ? "موظف دعم انضم لمحادثتك" : "A support agent joined your chat";
+    t.body = ar ? "انضم " + agent + " من فريق الدعم إلى محادثتك. افتح المساعد في الموقع للرد." : agent + " from the support team joined your chat. Open the assistant on the site to reply.";
+  } else if (event == "support.reply") {
+    const std::string agent = param(p, "agent");
+    t.subject = ar ? "رد جديد من الدعم" : "New reply from support";
+    t.body = ar ? "رد عليك " + agent + " من فريق الدعم. افتح المساعد في الموقع لقراءة الرد." : agent + " from the support team replied. Open the assistant on the site to read the reply.";
   } else if (event == "reminder.appointment") {
     t.subject = ar ? "تذكير بموعدك غداً - الحجز " + ref : "Reminder: your appointment is coming up - booking " + ref;
     t.body = ar ? "موعدك يوم " + param(p, "date") + " الساعة " + param(p, "time") + ". أحضر المستندات الأصلية وجواز السفر."

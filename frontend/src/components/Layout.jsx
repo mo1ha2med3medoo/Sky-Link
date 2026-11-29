@@ -22,6 +22,9 @@ export default function Layout() {
   const ref = useRefData();
   return (
     <div className="flex min-h-screen flex-col">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-white px-4 py-2 font-semibold text-brand-700 shadow focus:not-sr-only focus:fixed focus:start-3 focus:top-3 dark:bg-slate-900 dark:text-brand-200">
+        {t('a11y.skip')}
+      </a>
       <ScrollToTop />
       <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-100 print:hidden">
         {t('common.simulatedShort')}
@@ -41,7 +44,7 @@ export default function Layout() {
           <button type="button" className="btn-secondary btn-sm" onClick={ref.reload}>{t('common.retry')}</button>
         </div>
       )}
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
       <Footer />

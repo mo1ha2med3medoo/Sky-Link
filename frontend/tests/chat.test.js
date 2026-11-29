@@ -37,6 +37,7 @@ test('source labels', () => {
   assert.equal(sourceKey('faq'), 'chat.source.faq');
   assert.equal(sourceKey('tracking'), 'chat.source.tracking');
   assert.equal(sourceKey('ollama'), 'chat.source.ollama');
+  assert.equal(sourceKey('handoff'), 'chat.source.handoff');
   assert.equal(sourceKey('<script>'), null);
   assert.equal(sourceKey(undefined), null);
 });
@@ -78,4 +79,10 @@ test('suggestions exist in both languages with the same number of questions', ()
   assert.equal(suggestionsFor('ar').length, suggestionsFor('en').length);
   assert.ok(suggestionsFor('ar')[0].includes('أحجز'));
   assert.deepEqual(suggestionsFor('fr'), suggestionsFor('en'));
+});
+
+test('the "talk to a human" suggestion is kept only when it is exactly true', () => {
+  const s = memory();
+  s.setItem(STORAGE_KEY, JSON.stringify([{ role: 'assistant', content: 'a', suggestHuman: true }, { role: 'assistant', content: 'b', suggestHuman: 'yes' }, { role: 'assistant', content: 'c' }]));
+  assert.deepEqual(loadChat(s).map((m) => m.suggestHuman), [true, false, false]);
 });

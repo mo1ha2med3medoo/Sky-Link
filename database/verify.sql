@@ -58,3 +58,7 @@ WHERE t.Code = 'TOURIST' AND s.SlotDate >= CAST(SYSDATETIME() AS DATE) AND s.Boo
 GROUP BY c.Code, c.NameEn
 ORDER BY EarliestFreeSlot;
 GO
+
+-- 7) Support: the demo has one waiting and one closed conversation
+SELECT Status, COUNT(*) AS Conversations FROM dbo.ChatSessions GROUP BY Status;
+GO

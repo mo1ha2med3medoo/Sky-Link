@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { describeNotification, notificationLink } from '../src/lib/notifications.js';
+import { describeNotification, isSupportNotification, notificationLink } from '../src/lib/notifications.js';
 import { TEST_CARDS, cardBrand, digitsOnly, formatCardNumber, formatExpiry, isExpired, luhnValid, maskCard, parseExpiry, validateCard } from '../src/lib/payment.js';
 
 test('card number: digits only and grouping', () => {
@@ -96,4 +96,15 @@ test('notifications: old plain-text rows and unknown events do not break', () =>
   assert.equal(unknown.body, 'VB-9');
   assert.equal(notificationLink({ bookingId: 7 }), '/bookings/7');
   assert.equal(notificationLink({ bookingId: null }), null);
+});
+
+test('notifications: support events', () => {
+  const joined = describeNotification({ event: 'support.joined', params: { agent: 'Mona' } }, t, 'en');
+  assert.match(joined.title, /supportJoined/);
+  assert.match(joined.body, /Mona/);
+  assert.equal(joined.tone, 'success');
+  assert.match(describeNotification({ event: 'support.reply', params: { agent: 'Mona' } }, t, 'en').title, /supportReply/);
+  assert.equal(isSupportNotification({ event: 'support.reply' }), true);
+  assert.equal(isSupportNotification({ event: 'payment.success' }), false);
+  assert.equal(isSupportNotification({}), false);
 });

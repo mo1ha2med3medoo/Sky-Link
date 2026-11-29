@@ -37,6 +37,10 @@ export function describeNotification(item, t, lang = 'en') {
         body: t('notifications.paymentFailed.body', { reference: p.reference, reason: t(`payment.reasons.${p.reason}`, { defaultValue: p.reason || '' }) }),
         tone: 'danger',
       };
+    case 'support.joined':
+      return { title: t('notifications.supportJoined.title'), body: t('notifications.supportJoined.body', { agent: p.agent }), tone: 'success' };
+    case 'support.reply':
+      return { title: t('notifications.supportReply.title'), body: t('notifications.supportReply.body', { agent: p.agent }), tone: 'info' };
     case 'reminder.appointment':
       return { title: t('notifications.reminder.title'), body: t('notifications.reminder.body', { reference: p.reference, when }), tone: 'warning' };
     default:
@@ -45,3 +49,6 @@ export function describeNotification(item, t, lang = 'en') {
 }
 
 export const notificationLink = (item) => (item.bookingId ? `/bookings/${item.bookingId}` : null);
+
+// A support notification opens the chat window instead of a booking page.
+export const isSupportNotification = (item) => String(item.event || '').startsWith('support.');

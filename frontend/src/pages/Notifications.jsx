@@ -7,7 +7,8 @@ import { IconBell, IconCheck } from '../components/icons.jsx';
 import { EmptyState, ErrorState, PageHeader, Skeleton } from '../components/ui.jsx';
 import { errorMessage } from '../lib/errors.js';
 import { formatDateTime } from '../lib/format.js';
-import { describeNotification, notificationLink } from '../lib/notifications.js';
+import { OPEN_CHAT_EVENT } from '../components/ChatWidget.jsx';
+import { describeNotification, isSupportNotification, notificationLink } from '../lib/notifications.js';
 import { useAsync } from '../lib/useAsync.js';
 import { useNotifications } from '../store/notifications.jsx';
 import { useToast } from '../store/toast.jsx';
@@ -38,7 +39,8 @@ export default function Notifications() {
         toast.error(errorMessage(t, err));
       }
     }
-    if (link) navigate(link);
+    if (isSupportNotification(item)) window.dispatchEvent(new Event(OPEN_CHAT_EVENT));
+    else if (link) navigate(link);
     else list.reload();
   }
 

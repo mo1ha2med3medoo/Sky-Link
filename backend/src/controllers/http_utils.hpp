@@ -23,6 +23,7 @@ inline crow::response apiErrorResponse(const ApiError& e) {
   body["error"] = err;
   crow::response r(e.status(), body.dump());
   r.set_header("Content-Type", "application/json; charset=utf-8");
+  applySecurityHeaders(r);
   if (e.retryAfterSeconds() > 0) r.set_header("Retry-After", std::to_string(e.retryAfterSeconds()));
   return r;
 }
@@ -44,7 +45,11 @@ crow::response guarded(F&& handler) {
   }
 }
 
+// The biggest JSON body any endpoint accepts (a chat with 30 long messages is about 120 KB).
+constexpr std::size_t kMaxBodyBytes = 256 * 1024;
+
 inline nlohmann::json parseJsonBody(const crow::request& req) {
+  if (req.body.size() > kMaxBodyBytes) throw ApiError(413, "PAYLOAD_TOO_LARGE", "The request is too large");
   nlohmann::json j = nlohmann::json::parse(req.body, nullptr, false);
   if (j.is_discarded() || !j.is_object()) throw ApiError(400, "INVALID_JSON", "Request body must be a JSON object");
   return j;

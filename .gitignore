@@ -5,3 +5,10 @@ frontend/dist/
 .env
 *.log
 .vs/
+backend/build-release/
+scripts/.demo-pids.json
+frontend/.env
+backend/build-release/
+scripts/.demo-pids.json
+frontend/.env
+scripts/logs/
